@@ -1,5 +1,5 @@
 const roles = {
-  athlete: ['Athlete', 'Ari Cole', 'Edit your discipline and submit your registration.'],
+  athlete: ['Athlete', 'Ari Cole', 'Start Ari’s draft or try Tess Rowan’s correction.'],
   federation: ['Federation officer', 'Jo Lane', 'Recommend athletes and nominate verified competitors.'],
   review: ['LNOC reviewer', 'Sam Reed', 'Verify registrations or request a correction.'],
   selection: ['Selection officer', 'Remi West', 'Review nominations and build the meet entry list.']
@@ -7,16 +7,45 @@ const roles = {
 const stages = ['Draft','Submitted','Recommended','Verified','Nominated','Selected','Reserve','Correction required'];
 const disciplines = ['100 m','200 m','400 m'];
 const key = 'lnoc-meet-demo-v1';
+const fixtures = [
+  ['Ari Cole', '100 m', 'Draft'],
+  ['Kai Dean', '200 m', 'Submitted'],
+  ['Morgan Gray', '400 m', 'Recommended'],
+  ['Lee Finn', '100 m', 'Verified'],
+  ['Drew Vale', '200 m', 'Nominated'],
+  ['Tess Rowan', '400 m', 'Correction required'],
+  ['Nia Wren', '100 m', 'Selected'],
+  ['Ellis Hart', '200 m', 'Reserve'],
+  ['Mika Shore', '400 m', 'Nominated'],
+  ['Robin Day', '200 m', 'Recommended']
+];
+const correctionNote = 'Your entry lists 400 m. Update your discipline to the 200 m event you requested and submit again.';
+const athletePersonas = ['Ari Cole','Tess Rowan'];
+let athleteName = athletePersonas[0];
 function seed() {
-  return ['Ari Cole','Kai Dean','Morgan Gray','Lee Finn','Drew Vale'].map((name,i) => ({
-    name, discipline: disciplines[i % 3], status: stages[i], note: '',
-    history: [i === 0 ? 'Registration draft opened' : 'Sample record opened at ' + stages[i].toLowerCase()]
-  }));
+  return fixtures.map(([name,discipline,status]) => {
+    const history = [name+' · Draft opened'];
+    const path = ['Submitted','Recommended','Verified','Nominated'];
+    const count = status==='Correction required' ? 2 : ['Selected','Reserve'].includes(status) ? 4 : path.indexOf(status)+1;
+    const actors = [name,roles.federation[1],roles.review[1],roles.federation[1]];
+    path.slice(0,count).forEach((stage,i)=>history.push(actors[i]+' · '+stage));
+    const note = status==='Correction required' ? correctionNote : '';
+    if(note) history.push(roles.review[1]+' · Correction required · '+note);
+    if(['Selected','Reserve'].includes(status)) history.push(roles.selection[1]+' · '+status);
+    return {name,discipline,status,note,history};
+  });
 }
 let records = seed(), notice = '';
 try {
   const saved = JSON.parse(localStorage.getItem(key));
-  if (Array.isArray(saved) && saved.length === 5 && saved.every((r,i) => r?.name === records[i].name && stages.includes(r.status) && disciplines.includes(r.discipline) && Array.isArray(r.history))) records = saved;
+  if(Array.isArray(saved)) {
+    records=records.map(sample=>{
+      const existing=saved.find(r=>r?.name===sample.name);
+      if(existing && stages.includes(existing.status) && disciplines.includes(existing.discipline)
+        && typeof existing.note==='string' && Array.isArray(existing.history) && existing.history.every(s=>typeof s==='string')) return existing;
+      return sample;
+    });
+  }
 } catch { /* Fresh fixtures also support private browsing. */ }
 function save(message) {
   notice = message;
@@ -92,7 +121,7 @@ function detail(role,i) {
     '<div class="actions">'+actions.map(([id,t],j)=>'<button data-action="'+id+'" class="'+(j?'':'primary')+'">'+t[3]+'</button>').join('')+'</div><details><summary>Record history</summary><ol>'+r.history.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details></article>';
 }
 function eligible(role) {
-  return records.filter((r,i)=>role==='athlete'?i===0:availableActions(role,r).length);
+  return records.filter((r,i)=>role==='athlete'?r.name===athleteName:availableActions(role,r).length);
 }
 function queueContent(role) {
   const rows=eligible(role).filter(r=>[r.name,r.discipline,r.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
@@ -100,7 +129,7 @@ function queueContent(role) {
   return {list:rows.length?table(rows,true):'<p class="empty">'+(query?'No matching registrations. Try another name, discipline or status.':'Your queue is clear. Switch roles to move another record forward.')+'</p>', details:picked===null?'':detail(role,picked)};
 }
 function workspace(role) {
-  if(role==='athlete')return '<div class="deskgrid">'+detail(role,0)+'<aside class="stack">'+entryList('Selected','Entry list')+entryList('Reserve','Reserve list')+'</aside></div>';
+  if(role==='athlete')return '<label class="panel persona">Demo athlete<select id="persona">'+athletePersonas.map(name=>'<option '+(name===athleteName?'selected':'')+'>'+name+'</option>').join('')+'</select></label><div class="deskgrid">'+detail(role,records.findIndex(r=>r.name===athleteName))+'<aside class="stack">'+entryList('Selected','Entry list')+entryList('Reserve','Reserve list')+'</aside></div>';
   const content=queueContent(role);
   return '<div class="deskgrid"><section class="panel"><h2>Participant queue <small>'+eligible(role).length+'</small></h2><label class="filter">Search registrations<input id="query" type="search" value="'+esc(query)+'" placeholder="Name, discipline or status"></label><div id="queue">'+content.list+'</div></section><div id="detail">'+content.details+'</div></div>';
 }
@@ -111,8 +140,13 @@ function render(){
   let title=role?tasks[role]:'Meet overview';
   if(!role&&id!=='overview'){app.innerHTML=home();document.title='Choose your role · LNOC';return}
   document.title=title+' · LNOC';
-  app.innerHTML='<div class="shell '+(collapsed?'compact':'')+'"><aside class="sidebar">'+nav(roleContext)+'<button data-collapse aria-label="'+(collapsed?'Expand':'Collapse')+' sidebar">'+(collapsed?'»':'« <span>Collapse sidebar</span>')+'</button></aside><div class="canvas"><header><button class="mobile-menu" data-menu aria-label="Open workspace navigation">'+icon('menu')+'</button><span class="crumb">Meet desk &nbsp; / &nbsp; <b>'+title+'</b></span>'+demoLabel+'</header><main id="main" tabindex="-1"><div class="pagehead"><div><p class="eyebrow">Monrovia Invitational 2027</p><h1>'+title+'</h1><p>'+(role?roles[role][1]+' · '+roles[role][0]:'Registration and selection progress across the meet.')+'</p></div>'+resetButton+'</div>'+(role?workspace(role):overview())+'</main></div></div>';
+  app.innerHTML='<div class="shell '+(collapsed?'compact':'')+'"><aside class="sidebar">'+nav(roleContext)+'<button data-collapse aria-label="'+(collapsed?'Expand':'Collapse')+' sidebar">'+(collapsed?'»':'« <span>Collapse sidebar</span>')+'</button></aside><div class="canvas"><header><button class="mobile-menu" data-menu aria-label="Open workspace navigation">'+icon('menu')+'</button><span class="crumb">Meet desk &nbsp; / &nbsp; <b>'+title+'</b></span>'+demoLabel+'</header><main id="main" tabindex="-1"><div class="pagehead"><div><p class="eyebrow">Monrovia Invitational 2027</p><h1>'+title+'</h1><p>'+(role?(role==='athlete'?athleteName:roles[role][1])+' · '+roles[role][0]:'Registration and selection progress across the meet.')+'</p></div>'+resetButton+'</div>'+(role?workspace(role):overview())+'</main></div></div>';
 }
+app.addEventListener('change',e=>{
+  if(e.target.id==='persona' && athletePersonas.includes(e.target.value)){
+    athleteName=e.target.value;render();document.querySelector('#persona').focus();
+  }
+});
 app.addEventListener('input',e=>{
   if(e.target.id!=='query')return;
   query=e.target.value; const result=queueContent(currentRole());
@@ -130,14 +164,14 @@ app.addEventListener('click',e=>{
   if(!button)return;
   const index=Number(button.closest('[data-index]').dataset.index),record=records[index];
   const action=button.dataset.action,[role,allowed,next]=transitions[action];
-  if(role!==currentRole()||!allowed.includes(record.status)||(role==='athlete'&&index!==0))return;
+  if(role!==currentRole()||!allowed.includes(record.status)||(role==='athlete'&&record.name!==athleteName))return;
   const panel=button.closest('article'),input=panel.querySelector('input');
   if(action==='correct'&&!input.value.trim()){input.setCustomValidity('Enter a correction note for the athlete.');input.reportValidity();input.oninput=()=>input.setCustomValidity('');return}
   if(role==='athlete')record.discipline=panel.querySelector('select').value;
   if(action==='correct')record.note=input.value.trim();
   if(action==='verify')record.note='';
   if(next)record.status=next;
-  record.history.push(roles[role][1]+' · '+(next||'Draft saved')+(action==='correct'?' · '+record.note:''));
+  record.history.push((role==='athlete'?athleteName:roles[role][1])+' · '+(next||'Draft saved')+(action==='correct'?' · '+record.note:''));
   save(record.name+' · '+(next||'Draft saved')+'.');render();announce();app.querySelector('main').focus();
 });
 const dialog=document.querySelector('#confirm'),drawer=document.querySelector('#drawer'),feedback=document.querySelector('#feedback');
@@ -152,6 +186,6 @@ document.querySelector('.skip').addEventListener('click',event=>{
   document.querySelector('main').focus();
 });
 drawer.addEventListener('click',e=>{if(e.target.closest('a,button'))drawer.close()});
-dialog.addEventListener('close',()=>{if(dialog.returnValue==='reset'){records=seed();picked=null;query='';save('Five sample registrations restored.');render();announce();app.querySelector('[data-reset]').focus()}else resetOpener?.focus()});
+dialog.addEventListener('close',()=>{if(dialog.returnValue==='reset'){records=seed();athleteName=athletePersonas[0];picked=null;query='';save('Sample registrations restored.');render();announce();app.querySelector('[data-reset]').focus()}else resetOpener?.focus()});
 window.addEventListener('hashchange',()=>{if(drawer.open)drawer.close();notice='';announce();picked=null;query='';render();app.querySelector('main').focus();window.scrollTo(0,0)});
 render();

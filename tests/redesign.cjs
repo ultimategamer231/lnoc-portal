@@ -27,10 +27,10 @@ async function check(browser, width) {
     await open('home');
     await page.getByRole('link',{name:/Athlete Ari Cole/}).focus();
     await page.keyboard.press('Enter');
-    await page.locator('select').selectOption('400 m');
+    await page.locator('article select').selectOption('400 m');
     await click('saveDraft');
     await page.reload();
-    assert.equal(await page.locator('select').inputValue(),'400 m');
+    assert.equal(await page.locator('article select').inputValue(),'400 m');
     await click('submit');
     await open('federation');
     await page.getByRole('button',{name:'Lee Finn'}).click();
@@ -55,7 +55,7 @@ async function check(browser, width) {
     const state = await snapshot();
     assert.equal(state[0].status,'Selected');
     assert.equal(state[4].status,'Reserve');
-    assert.deepEqual(await page.locator('.stat b').allTextContents(),['5','1','0','1']);
+    assert.deepEqual(await page.locator('.stat b').allTextContents(),['10','2','1','2']);
     assert.match(await page.locator('.stack').innerText(),/Ari Cole[\s\S]+Drew Vale/);
     if(width<701){
       await page.locator('[data-menu]').click();
@@ -76,7 +76,20 @@ async function check(browser, width) {
     await page.locator('[data-reset]').click();
     await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('lnoc-meet-demo-v1'))[0].status==='Draft');
-    assert.deepEqual((await snapshot()).map(r=>r.status),['Draft','Submitted','Recommended','Verified','Nominated']);
+    assert.deepEqual((await snapshot()).map(r=>r.status),['Draft','Submitted','Recommended','Verified','Nominated','Correction required','Selected','Reserve','Nominated','Recommended']);
+    await open('athlete');
+    await page.locator('#persona').selectOption('Tess Rowan');
+    assert.match(await page.locator('.note').innerText(),/200 m/);
+    await page.locator('article select').selectOption('200 m'); await click('submit');
+    assert.equal((await snapshot())[5].status,'Submitted');
+    assert.equal((await snapshot())[0].status,'Draft');
+    await page.evaluate(()=>{
+      const k='lnoc-meet-demo-v1',old=JSON.parse(localStorage[k]).slice(0,5);
+      old[0].status='Verified';old[0].history.push('Legacy decision');localStorage[k]=JSON.stringify(old);
+    });
+    await page.reload();await open('overview');
+    assert.equal(await page.locator('tbody tr').count(),10);
+    assert.match(await page.locator('tbody tr').first().innerText(),/Verified/);
     assert.deepEqual(errors,[]);
     console.log(width+'px passed');
   } finally { await page.close(); }
