@@ -92,8 +92,27 @@ async function check(browser, width) {
       old[0].status='Verified';old[0].history.push('Legacy decision');localStorage[k]=JSON.stringify(old);
     });
     await page.reload();await open('overview');
-    assert.equal(await page.locator('tbody tr').count(),100);
+    assert.equal(await page.locator('tbody tr').count(),10);
     assert.match(await page.locator('tbody tr').first().innerText(),/Verified/);
+        await page.getByRole('button',{name:'Athlete',exact:true}).click();
+    const names=()=>page.locator('tbody tr td:first-child strong').allTextContents();
+    const first=await names();
+
+    const all=[...first];
+    for(let n=2;n<=10;n++){
+      await page.getByRole('button',{name:'Next page'}).click();
+      all.push(...await names());
+    }
+    assert.equal(new Set(all).size,100);
+    assert.deepEqual(all,[...all].sort((a,b)=>a.localeCompare(b,'en')));
+    assert.ok(await page.getByRole('button',{name:'Next page'}).isDisabled());
+    await page.getByRole('button',{name:'Athlete',exact:true}).click();
+    assert.equal((await names())[0],all.at(-1));
+    await open('federation');
+    await page.getByRole('button',{name:'Next page'}).click();
+    assert.equal(await page.locator('article h2').innerText(),await page.locator('tbody [aria-pressed=true]').innerText());
+    await page.getByRole('searchbox').fill('Lee Finn');
+    assert.match(await page.locator('.pager').innerText(),/Page 1 of 1/);
     assert.deepEqual(errors,[]);
     console.log(width+'px passed');
   } finally { await page.close(); }

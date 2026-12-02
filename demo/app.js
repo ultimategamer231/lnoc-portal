@@ -229,11 +229,34 @@ function overview() {
   const stats=[['Registrations',records.length],['Awaiting LNOC review',counts[2]],['Nominated',counts[4]],['Selected',counts[5]]];
   return '<div class="stats">'+stats.map(([label,n])=>'<div class="stat"><span>'+label+'</span><b>'+n+'</b></div>').join('')+'</div><div class="deskgrid"><section class="panel"><h2>Meet register</h2>'+table(records,false)+'</section><div class="stack">'+entryList('Selected','Entry list')+entryList('Reserve','Reserve list')+'</div></div>';
 }
+const pageSize = 10;
+const columns = {name:'Athlete',discipline:'Discipline',status:'Status'};
+let pageNumber = 1, sortKey = '', descending = false;
 function table(rows,interactive) {
-  return '<div class="table-wrap"><table><thead><tr><th>Athlete</th><th>Discipline</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>{
+  const sorted = rows.slice();
+  if(sortKey) {
+    sorted.sort((a,b)=>{
+      const first=a[sortKey].replaceAll(',',''), second=b[sortKey].replaceAll(',','');
+      return first.localeCompare(second,'en',{numeric:true})*(descending?-1:1);
+    });
+  }
+  const pages=Math.max(1,Math.ceil(sorted.length/pageSize));
+  pageNumber=Math.min(Math.max(pageNumber,1),pages);
+  const start=(pageNumber-1)*pageSize;
+  const visible=sorted.slice(start,start+pageSize);
+  if(interactive && !visible.includes(records[picked])) picked=records.indexOf(visible[0]);
+  const headings=Object.entries(columns).map(([key,label])=>{
+    const direction=key===sortKey?(descending?'descending':'ascending'):'none';
+    const arrow=key===sortKey?(descending?'↓':'↑'):'↕';
+    return '<th scope="col" aria-sort="'+direction+'"><button data-sort="'+key+'">'+label+' <span aria-hidden="true">'+arrow+'</span></button></th>';
+  }).join('');
+  const body=visible.map(r=>{
     const i=records.indexOf(r),active=interactive&&i===picked;
-    return '<tr class="'+(active?'active':'')+'"><td>'+(interactive?'<button class="record-link" data-pick="'+i+'" aria-pressed="'+active+'">'+r.name+'</button>':'<strong>'+r.name+'</strong><small class="affiliation">'+r.club+' · '+r.county+'</small>')+'</td><td>'+r.discipline+'</td><td>'+badge(r.status)+'</td></tr>';
-  }).join('')+'</tbody></table></div>';
+    const name=interactive?'<button class="record-link" data-pick="'+i+'" aria-pressed="'+active+'">'+r.name+'</button>':'<strong>'+r.name+'</strong><small class="affiliation">'+r.club+' · '+r.county+'</small>';
+    return '<tr class="'+(active?'active':'')+'"><td>'+name+'</td><td>'+r.discipline+'</td><td>'+badge(r.status)+'</td></tr>';
+  }).join('');
+  const pager='<div class="pager"><span role="status">'+(start+1)+'–'+(start+visible.length)+' of '+rows.length+'</span><div><button data-page="-1" aria-label="Previous page" '+(pageNumber===1?'disabled':'')+'>‹</button><span>Page '+pageNumber+' of '+pages+'</span><button data-page="1" aria-label="Next page" '+(pageNumber===pages?'disabled':'')+'>›</button></div></div>';
+  return '<div class="table-frame"><div class="table-wrap"><table aria-label="'+(interactive?'Participant queue':'Meet register')+'"><thead><tr>'+headings+'</tr></thead><tbody>'+body+'</tbody></table></div>'+pager+'</div>';
 }
 function availableActions(role,r) {
   return Object.entries(transitions).filter(([,t])=>t[0]===role&&t[1].includes(r.status));
@@ -275,11 +298,23 @@ app.addEventListener('change',e=>{
 });
 app.addEventListener('input',e=>{
   if(e.target.id!=='query')return;
-  query=e.target.value; const result=queueContent(currentRole());
+  pageNumber=1; query=e.target.value; const result=queueContent(currentRole());
   document.querySelector('#queue').innerHTML=result.list;
   document.querySelector('#detail').innerHTML=result.details;
 });
 app.addEventListener('click',e=>{
+  const sort=e.target.closest('[data-sort]'), page=e.target.closest('[data-page]');
+  if(sort || page){
+    if(sort){
+      descending=sortKey===sort.dataset.sort && !descending;
+      sortKey=sort.dataset.sort;
+      pageNumber=1;
+    } else pageNumber+=Number(page.dataset.page);
+    render();
+    const selector=sort?'[data-sort="'+sortKey+'"]':'[data-page="'+page.dataset.page+'"]:enabled';
+    (app.querySelector(selector)||app.querySelector('[data-page]:enabled'))?.focus();
+    return;
+  }
   const pick=e.target.closest('[data-pick]');
   if(pick){picked=Number(pick.dataset.pick);render();app.querySelector('[data-pick="'+picked+'"]').focus();return}
   if(e.target.closest('[data-collapse]')){collapsed=!collapsed;render();app.querySelector('[data-collapse]').focus();return}
@@ -312,6 +347,6 @@ document.querySelector('.skip').addEventListener('click',event=>{
   document.querySelector('main').focus();
 });
 drawer.addEventListener('click',e=>{if(e.target.closest('a,button'))drawer.close()});
-dialog.addEventListener('close',()=>{if(dialog.returnValue==='reset'){records=seed();athleteName=athletePersonas[0];picked=null;query='';save('Sample registrations restored.');render();announce();app.querySelector('[data-reset]').focus()}else resetOpener?.focus()});
-window.addEventListener('hashchange',()=>{if(drawer.open)drawer.close();notice='';announce();picked=null;query='';render();app.querySelector('main').focus();window.scrollTo(0,0)});
+dialog.addEventListener('close',()=>{if(dialog.returnValue==='reset'){records=seed();athleteName=athletePersonas[0];picked=null;query='';pageNumber=1;sortKey='';descending=false;save('Sample registrations restored.');render();announce();app.querySelector('[data-reset]').focus()}else resetOpener?.focus()});
+window.addEventListener('hashchange',()=>{if(drawer.open)drawer.close();notice='';announce();picked=null;query='';pageNumber=1;sortKey='';descending=false;render();app.querySelector('main').focus();window.scrollTo(0,0)});
 render();

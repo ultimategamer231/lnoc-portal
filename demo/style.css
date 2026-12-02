@@ -47,3 +47,24 @@ dialog{border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:
 .persona{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:12px 16px}.persona select{width:auto;min-width:155px;margin:0}
 
 .affiliation{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+
+/* Shared surface and grid treatment for the register and decision desks. */
+.panel,.stat,.role-card{box-shadow:0 2px 7px #102a4309}
+.pagehead{padding-bottom:20px;border-bottom:1px solid #d8e2ec}
+.record-head h2{font-size:22px}
+.table-frame{margin-top:16px;border:1px solid #cbd7e3;border-radius:10px;overflow:hidden;background:#fff}
+.table-frame .table-wrap{margin:0}
+.table-frame th{background:#eef3f8;padding:0}
+.table-frame th,.table-frame td{border-bottom:1px solid #dde5ed}
+.table-frame th+th,.table-frame td+td{border-left:1px solid #e3eaf1}
+.table-frame tbody tr:last-child td{border-bottom:0}
+.table-frame th button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:40px;padding:8px;border:0;border-radius:0;color:#304761;background:transparent;font-size:13px;text-align:left}
+.table-frame th button:hover,.table-frame th[aria-sort=ascending],.table-frame th[aria-sort=descending]{background:#e1ebf7}
+.table-frame th button:focus-visible{outline-offset:-3px}
+.table-frame th span{color:#42658e}
+.table-frame tbody tr:nth-child(even):not(.active){background:#fafbfd}
+.table-frame tr.active td:first-child{box-shadow:inset 3px 0 var(--blue)}
+.pager,.pager>div{display:flex;align-items:center;gap:8px}
+.pager{justify-content:space-between;flex-wrap:wrap;padding:8px 12px;border-top:1px solid #cbd7e3;background:#f8fafc;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pager button{padding:0;width:36px;min-height:36px;font-size:20px}
+.pager button:disabled{color:#8998a8;border-color:#dde5ed;background:transparent;cursor:default}
