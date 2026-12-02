@@ -5,8 +5,42 @@ const roles = {
   selection: ['Selection officer', 'Remi West', 'Review nominations and build the meet entry list.']
 };
 const stages = ['Draft','Submitted','Recommended','Verified','Nominated','Selected','Reserve','Correction required'];
-const disciplines = ['100 m','200 m','400 m'];
+const disciplines = ["100 m","200 m","400 m","800 m","1,500 m","Long jump","High jump","Shot put"];
 const key = 'lnoc-meet-demo-v1';
+const clubs = [
+  [
+    "Monrovia Track Club",
+    "Montserrado"
+  ],
+  [
+    "Hillcrest Striders",
+    "Bong"
+  ],
+  [
+    "Cedar Valley Athletics",
+    "Nimba"
+  ],
+  [
+    "Coastal Flyers",
+    "Grand Bassa"
+  ],
+  [
+    "Harbour Runners",
+    "Maryland"
+  ],
+  [
+    "Forest Lane Athletics",
+    "Lofa"
+  ],
+  [
+    "Riverbend Track Club",
+    "Margibi"
+  ],
+  [
+    "Western Heights Athletics",
+    "Grand Cape Mount"
+  ]
+];
 const fixtures = [
   ['Ari Cole', '100 m', 'Draft'],
   ['Kai Dean', '200 m', 'Submitted'],
@@ -17,22 +51,114 @@ const fixtures = [
   ['Nia Wren', '100 m', 'Selected'],
   ['Ellis Hart', '200 m', 'Reserve'],
   ['Mika Shore', '400 m', 'Nominated'],
-  ['Robin Day', '200 m', 'Recommended']
+  ['Robin Day', '200 m', 'Recommended'],
+  ["Amara Reed","100 m","Submitted",0],
+  ["Saye Moss","800 m","Recommended",5],
+  ["Mina Sable","High jump","Verified",2],
+  ["Theo Brook","200 m","Nominated",7],
+  ["Lela Pine","1,500 m","Selected",4],
+  ["Kamara Birch","Shot put","Reserve",1],
+  ["Imani Stone","400 m","Correction required",6],
+  ["Zuri River","Long jump","Draft",3],
+  ["Tamba Fern","200 m","Submitted",1],
+  ["Kezia North","1,500 m","Recommended",6],
+  ["Rowan Clay","Shot put","Verified",3],
+  ["Alina Bell","400 m","Nominated",0],
+  ["Ezra Dune","Long jump","Selected",5],
+  ["Mara Lake","100 m","Reserve",2],
+  ["Sela Finch","800 m","Correction required",7],
+  ["Jem Field","High jump","Draft",4],
+  ["Dara West","400 m","Submitted",2],
+  ["Nuru Reed","Long jump","Recommended",7],
+  ["Noel Moss","100 m","Verified",4],
+  ["Uma Sable","800 m","Nominated",1],
+  ["Eden Stone","High jump","Selected",6],
+  ["Petra River","200 m","Reserve",3],
+  ["Cleo Fern","1,500 m","Correction required",0],
+  ["Asher North","Shot put","Draft",5],
+  ["Sage Blake","800 m","Submitted",3],
+  ["Tola Lark","High jump","Recommended",0],
+  ["Remy Green","200 m","Verified",5],
+  ["Faye Clay","1,500 m","Nominated",2],
+  ["Elian Bell","Shot put","Selected",7],
+  ["Lior Dune","400 m","Reserve",4],
+  ["Adia West","Long jump","Correction required",1],
+  ["Elise Reed","100 m","Draft",6],
+  ["Tayo Moss","1,500 m","Submitted",4],
+  ["Lani Sable","Shot put","Recommended",1],
+  ["Quinn Brook","400 m","Verified",6],
+  ["Kori Pine","Long jump","Nominated",3],
+  ["Ansel Birch","100 m","Selected",0],
+  ["Hana Stone","800 m","Reserve",5],
+  ["Ayla River","High jump","Correction required",2],
+  ["Rafi Fern","200 m","Draft",7],
+  ["Ren Green","Long jump","Submitted",5],
+  ["Jori Clay","100 m","Recommended",2],
+  ["Indra Bell","800 m","Verified",7],
+  ["Malu Dune","High jump","Nominated",4],
+  ["Esi Lake","200 m","Selected",1],
+  ["Ilan Finch","1,500 m","Reserve",6],
+  ["Aden Field","Shot put","Correction required",3],
+  ["Kira West","400 m","Draft",0],
+  ["Nori Reed","High jump","Submitted",6],
+  ["Veda Moss","200 m","Recommended",3],
+  ["Jala Birch","1,500 m","Verified",0],
+  ["Yara Stone","Shot put","Nominated",5],
+  ["Kato River","400 m","Selected",2],
+  ["Luma Fern","Long jump","Reserve",7],
+  ["Miro North","100 m","Correction required",4],
+  ["Eno Blake","800 m","Draft",1],
+  ["Liv Lark","Shot put","Submitted",7],
+  ["Orin Green","400 m","Recommended",4],
+  ["Zena Clay","Long jump","Verified",1],
+  ["Isa Bell","100 m","Nominated",6],
+  ["Tala Field","800 m","Selected",3],
+  ["Suri West","High jump","Reserve",0],
+  ["Bram Reed","200 m","Correction required",5],
+  ["Kian Moss","1,500 m","Draft",2],
+  ["Neve Sable","100 m","Submitted",0],
+  ["Myra Brook","800 m","Recommended",5],
+  ["Nila Pine","High jump","Verified",2],
+  ["Rena Birch","200 m","Nominated",7],
+  ["Etta Stone","1,500 m","Selected",4],
+  ["Eira River","Shot put","Reserve",1],
+  ["Leon Lark","400 m","Correction required",6],
+  ["Dena Green","Long jump","Draft",3],
+  ["Ola Clay","200 m","Submitted",1],
+  ["Vira Bell","1,500 m","Recommended",6],
+  ["Una Dune","Shot put","Verified",3],
+  ["Beck Lake","400 m","Nominated",0],
+  ["Ravi Finch","Long jump","Selected",5],
+  ["Salem Field","100 m","Reserve",2],
+  ["Kiri West","800 m","Correction required",7],
+  ["Aya Reed","High jump","Draft",4],
+  ["Milo Pine","400 m","Submitted",2],
+  ["Esme Birch","Long jump","Recommended",7],
+  ["Vera Stone","100 m","Verified",4],
+  ["Luca River","800 m","Nominated",1],
+  ["Olin Fern","High jump","Selected",6],
+  ["Maya North","200 m","Reserve",3],
+  ["Erin Blake","1,500 m","Correction required",0],
+  ["Anya Lark","Shot put","Draft",5],
+  ["Evan Green","800 m","Submitted",3],
+  ["Koa Clay","High jump","Recommended",0]
 ];
 const correctionNote = 'Your entry lists 400 m. Update your discipline to the 200 m event you requested and submit again.';
-const athletePersonas = ['Ari Cole','Tess Rowan'];
+const athletePersonas = ['Ari Cole','Tess Rowan',...fixtures.map(([name])=>name).filter(name=>name!=='Ari Cole' && name!=='Tess Rowan').sort()];
 let athleteName = athletePersonas[0];
 function seed() {
-  return fixtures.map(([name,discipline,status]) => {
+  return fixtures.map(([name,discipline,status,clubIndex=0]) => {
     const history = [name+' · Draft opened'];
     const path = ['Submitted','Recommended','Verified','Nominated'];
     const count = status==='Correction required' ? 2 : ['Selected','Reserve'].includes(status) ? 4 : path.indexOf(status)+1;
     const actors = [name,roles.federation[1],roles.review[1],roles.federation[1]];
     path.slice(0,count).forEach((stage,i)=>history.push(actors[i]+' · '+stage));
-    const note = status==='Correction required' ? correctionNote : '';
+    let note = '';
+    if(status==='Correction required') note = name==='Tess Rowan' ? correctionNote : 'Please confirm your '+discipline+' entry with your club and resubmit.';
     if(note) history.push(roles.review[1]+' · Correction required · '+note);
     if(['Selected','Reserve'].includes(status)) history.push(roles.selection[1]+' · '+status);
-    return {name,discipline,status,note,history};
+    const [club,county]=clubs[clubIndex];
+    return {name,discipline,status,note,history,club,county};
   });
 }
 let records = seed(), notice = '';
@@ -42,7 +168,7 @@ try {
     records=records.map(sample=>{
       const existing=saved.find(r=>r?.name===sample.name);
       if(existing && stages.includes(existing.status) && disciplines.includes(existing.discipline)
-        && typeof existing.note==='string' && Array.isArray(existing.history) && existing.history.every(s=>typeof s==='string')) return existing;
+        && typeof existing.note==='string' && Array.isArray(existing.history) && existing.history.every(s=>typeof s==='string')) return {...sample,discipline:existing.discipline,status:existing.status,note:existing.note,history:existing.history};
       return sample;
     });
   }
@@ -106,7 +232,7 @@ function overview() {
 function table(rows,interactive) {
   return '<div class="table-wrap"><table><thead><tr><th>Athlete</th><th>Discipline</th><th>Status</th></tr></thead><tbody>'+rows.map(r=>{
     const i=records.indexOf(r),active=interactive&&i===picked;
-    return '<tr class="'+(active?'active':'')+'"><td>'+(interactive?'<button class="record-link" data-pick="'+i+'" aria-pressed="'+active+'">'+r.name+'</button>':'<strong>'+r.name+'</strong>')+'</td><td>'+r.discipline+'</td><td>'+badge(r.status)+'</td></tr>';
+    return '<tr class="'+(active?'active':'')+'"><td>'+(interactive?'<button class="record-link" data-pick="'+i+'" aria-pressed="'+active+'">'+r.name+'</button>':'<strong>'+r.name+'</strong><small class="affiliation">'+r.club+' · '+r.county+'</small>')+'</td><td>'+r.discipline+'</td><td>'+badge(r.status)+'</td></tr>';
   }).join('')+'</tbody></table></div>';
 }
 function availableActions(role,r) {
@@ -114,7 +240,7 @@ function availableActions(role,r) {
 }
 function detail(role,i) {
   const r=records[i],actions=availableActions(role,r);
-  return '<article class="panel detail" data-index="'+i+'"><p class="eyebrow">Participant record</p><div class="record-head"><h2>'+r.name+'</h2>'+badge(r.status)+'</div><dl><div><dt>Club</dt><dd>Monrovia Track Club</dd></div><div><dt>Discipline</dt><dd>'+r.discipline+'</dd></div></dl>'+
+  return '<article class="panel detail" data-index="'+i+'"><p class="eyebrow">Participant record</p><div class="record-head"><h2>'+r.name+'</h2>'+badge(r.status)+'</div><dl><div><dt>Club</dt><dd>'+r.club+'</dd></div><div><dt>County</dt><dd>'+r.county+'</dd></div><div><dt>Discipline</dt><dd>'+r.discipline+'</dd></div></dl>'+
     (r.note?'<p class="note"><b>Reviewer note</b><br>'+esc(r.note)+'</p>':'')+
     (role==='athlete'&&actions.length?'<label>Registration discipline<select>'+disciplines.map(d=>'<option '+(d===r.discipline?'selected':'')+'>'+d+'</option>').join('')+'</select></label>':'')+
     (role==='review'?'<label>Correction note<input maxlength="180" placeholder="Describe the change needed" aria-describedby="note-help"></label><p id="note-help" class="help">Required when returning a registration.</p>':'')+
@@ -124,14 +250,14 @@ function eligible(role) {
   return records.filter((r,i)=>role==='athlete'?r.name===athleteName:availableActions(role,r).length);
 }
 function queueContent(role) {
-  const rows=eligible(role).filter(r=>[r.name,r.discipline,r.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  const rows=eligible(role).filter(r=>[r.name,r.club,r.county,r.discipline,r.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   if(!rows.some(r=>records.indexOf(r)===picked))picked=rows.length?records.indexOf(rows[0]):null;
   return {list:rows.length?table(rows,true):'<p class="empty">'+(query?'No matching registrations. Try another name, discipline or status.':'Your queue is clear. Switch roles to move another record forward.')+'</p>', details:picked===null?'':detail(role,picked)};
 }
 function workspace(role) {
   if(role==='athlete')return '<label class="panel persona">Demo athlete<select id="persona">'+athletePersonas.map(name=>'<option '+(name===athleteName?'selected':'')+'>'+name+'</option>').join('')+'</select></label><div class="deskgrid">'+detail(role,records.findIndex(r=>r.name===athleteName))+'<aside class="stack">'+entryList('Selected','Entry list')+entryList('Reserve','Reserve list')+'</aside></div>';
   const content=queueContent(role);
-  return '<div class="deskgrid"><section class="panel"><h2>Participant queue <small>'+eligible(role).length+'</small></h2><label class="filter">Search registrations<input id="query" type="search" value="'+esc(query)+'" placeholder="Name, discipline or status"></label><div id="queue">'+content.list+'</div></section><div id="detail">'+content.details+'</div></div>';
+  return '<div class="deskgrid"><section class="panel"><h2>Participant queue <small>'+eligible(role).length+'</small></h2><label class="filter">Search registrations<input id="query" type="search" value="'+esc(query)+'" placeholder="Name, club, county, discipline or status"></label><div id="queue">'+content.list+'</div></section><div id="detail">'+content.details+'</div></div>';
 }
 function currentRole(){return location.hash.slice(1)}
 function render(){

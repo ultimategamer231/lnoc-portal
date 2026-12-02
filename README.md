@@ -17,4 +17,4 @@ Choose an athlete, federation officer, LNOC reviewer or selection officer. Each 
 | Selection | Drew Vale or Mika Shore | Select one and place the other on reserve. |
 | Meet overview | Nia Wren and Ellis Hart | Inspect the starting entry and reserve lists, then compare them after a decision. |
 
-The ten fictional registrations cover every supported state. Existing decisions on the original five participants carry forward when the expanded demo loads.
+The 100 fictional athletes represent eight clubs in eight counties and eight track and field disciplines. The register covers every supported state. Choose any athlete in the demo athlete selector to inspect their record. Existing decisions on the original five participants carry forward when the expanded demo loads.

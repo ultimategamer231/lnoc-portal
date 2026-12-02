@@ -55,7 +55,7 @@ async function check(browser, width) {
     const state = await snapshot();
     assert.equal(state[0].status,'Selected');
     assert.equal(state[4].status,'Reserve');
-    assert.deepEqual(await page.locator('.stat b').allTextContents(),['10','2','1','2']);
+    assert.deepEqual(await page.locator('.stat b').allTextContents(),[String(state.length),...['Recommended','Nominated','Selected'].map(s=>String(state.filter(r=>r.status===s).length))]);
     assert.match(await page.locator('.stack').innerText(),/Ari Cole[\s\S]+Drew Vale/);
     if(width<701){
       await page.locator('[data-menu]').click();
@@ -76,7 +76,11 @@ async function check(browser, width) {
     await page.locator('[data-reset]').click();
     await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('lnoc-meet-demo-v1'))[0].status==='Draft');
-    assert.deepEqual((await snapshot()).map(r=>r.status),['Draft','Submitted','Recommended','Verified','Nominated','Correction required','Selected','Reserve','Nominated','Recommended']);
+    const restored=await snapshot();
+    assert.equal(restored.length,100);
+    assert.equal(new Set(restored.map(r=>r.name)).size,100);
+    for(const field of ['club','county','discipline','status']) assert.equal(new Set(restored.map(r=>r[field])).size,8);
+    assert.deepEqual(restored.slice(0,10).map(r=>r.status),['Draft','Submitted','Recommended','Verified','Nominated','Correction required','Selected','Reserve','Nominated','Recommended']);
     await open('athlete');
     await page.locator('#persona').selectOption('Tess Rowan');
     assert.match(await page.locator('.note').innerText(),/200 m/);
@@ -88,7 +92,7 @@ async function check(browser, width) {
       old[0].status='Verified';old[0].history.push('Legacy decision');localStorage[k]=JSON.stringify(old);
     });
     await page.reload();await open('overview');
-    assert.equal(await page.locator('tbody tr').count(),10);
+    assert.equal(await page.locator('tbody tr').count(),100);
     assert.match(await page.locator('tbody tr').first().innerText(),/Verified/);
     assert.deepEqual(errors,[]);
     console.log(width+'px passed');
