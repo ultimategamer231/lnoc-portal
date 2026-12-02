@@ -207,7 +207,7 @@ const brand='<div class="brand"><b>LNOC</b><span>Liberia National<br>Olympic Com
 const demoLabel='<span class="demo-label">Demonstration</span>';
 const resetButton='<button class="reset" data-reset>Reset demo</button>';
 const tasks={athlete:'My registration',federation:'Federation desk',review:'Registration review',selection:'Selection desk'};
-let picked=null,query='',collapsed=false,roleContext=null,resetOpener=null;
+let picked=null,query='',collapsed=false,resetOpener=null;
 function badge(status) {
   return '<span class="badge s'+stages.indexOf(status)+'">'+status+'</span>';
 }
@@ -216,23 +216,36 @@ function home() {
     '<a class="role-card" href="#'+role+'"><span class="symbol">'+icon(role)+'</span><div><strong>'+title+'</strong> <small>'+name+'</small><p>'+task+'</p></div><span class="arrow">→</span></a>').join('');
   return '<main id="main" tabindex="-1" class="entry"><section class="identity">'+brand+'<div class="identity-copy"><p class="eyebrow">Monrovia Invitational 2027</p><h1>Athlete registration<br>&amp; selection desk.</h1><p>Follow an athlete from their first registration to a place on the meet entry list.</p><div class="event-stamp">'+icon('flag')+' Track &amp; field <span> / </span> Monrovia</div></div><div class="lanes" aria-hidden="true"></div></section><section class="access"><div class="entry-tools">'+demoLabel+resetButton+'</div><div class="access-inner"><p class="eyebrow">Stakeholder portal</p><h2>Choose your role</h2><p>Enter a workspace to try the meet with fictional participants. Each role shares the decisions made in this browser.</p><div class="roles">'+cards+'</div><a class="overview-link" href="#overview">'+icon('overview')+' View meet overview →</a></div></section></main>';
 }
-function nav(role) {
+function nav() {
   const link=(id,title,symbol)=>'<a href="#'+id+'" title="'+title+'" aria-label="'+title+'" '+(id===currentRole()?'aria-current="page"':'')+'>'+icon(symbol)+'<span>'+title+'</span></a>';
-  return brand+'<nav aria-label="Workspace"><small>Workspace</small>'+link('overview','Meet overview','overview')+(role?link(role,tasks[role],role):'')+link('home','Switch role','switch')+'</nav><div class="side-foot"><b>Monrovia Invitational</b><span>Track &amp; field · 2027</span></div>';
+  return brand+'<nav aria-label="Workspace"><small>Workspace</small>'+link('overview','Meet overview','overview')+Object.keys(roles).map(id=>link(id,tasks[id],id)).join('')+link('home','Switch role','switch')+'</nav><div class="side-foot"><b>Monrovia Invitational</b><span>Track &amp; field · 2027</span></div>';
 }
-function entryList(status,title) {
-  const subset=records.filter(r=>r.status===status);
-  return '<section class="panel"><h2>'+title+' <small>'+subset.length+'</small></h2>'+(subset.length?subset.map(r=>'<div class="roster"><strong>'+r.name+'</strong><span>'+r.discipline+'</span></div>').join(''):'<p class="empty">No athletes on the '+title.toLowerCase()+' yet.</p>')+'</section>';
+const lists = {all:'All athletes',Selected:'Entry list',Reserve:'Reserve list'};
+let listView='all';
+function registerRows(){
+  const needle=query.trim().toLowerCase();
+  const matches=records.filter(r=>(listView==='all'||r.status===listView) &&
+    [r.name,r.club,r.county,r.discipline,r.status].join(' ').toLowerCase().includes(needle));
+  return matches.length?table(matches,false):'<p class="empty">No matching athletes in this list.</p>';
 }
 function overview() {
-  const counts=stages.map(s=>records.filter(r=>r.status===s).length);
-  const stats=[['Registrations',records.length],['Awaiting LNOC review',counts[2]],['Nominated',counts[4]],['Selected',counts[5]]];
-  return '<div class="stats">'+stats.map(([label,n])=>'<div class="stat"><span>'+label+'</span><b>'+n+'</b></div>').join('')+'</div><div class="deskgrid"><section class="panel"><h2>Meet register</h2>'+table(records,false)+'</section><div class="stack">'+entryList('Selected','Entry list')+entryList('Reserve','Reserve list')+'</div></div>';
+  const count=status=>records.filter(r=>r.status===status).length;
+  const stats=[
+    ['Registered athletes',records.length,'athlete'],
+    ['Awaiting LNOC review',count('Recommended'),'review'],
+    ['Nominated',count('Nominated'),'flag'],
+    ['Selected',count('Selected'),'selection']
+  ];
+  const metrics=stats.map(([label,n,symbol])=>'<div class="stat"><span class="metric-icon">'+icon(symbol)+'</span><span>'+label+'</span><b>'+n+'</b></div>').join('');
+  const views=Object.entries(lists).map(([id,label])=>'<button data-list="'+id+'" aria-pressed="'+(listView===id)+'">'+label+' <small>'+(id==='all'?records.length:count(id))+'</small></button>').join('');
+  return '<div class="stats">'+metrics+'</div><section class="panel register"><div class="register-head"><h2>Meet register</h2><label>Search register<input id="register-search" type="search" placeholder="Name, club, county, discipline or status" value="'+esc(query)+'"></label></div><div class="list-switch" role="group" aria-label="Register views">'+views+'</div><div id="register-rows">'+registerRows()+'</div></section>';
 }
-const pageSize = 10;
+const registerPageSize = 10;
+const queuePageSize = 5;
 const columns = {name:'Athlete',discipline:'Discipline',status:'Status'};
 let pageNumber = 1, sortKey = '', descending = false;
 function table(rows,interactive) {
+  const pageSize=interactive?queuePageSize:registerPageSize;
   const sorted = rows.slice();
   if(sortKey) {
     sorted.sort((a,b)=>{
@@ -261,13 +274,50 @@ function table(rows,interactive) {
 function availableActions(role,r) {
   return Object.entries(transitions).filter(([,t])=>t[0]===role&&t[1].includes(r.status));
 }
+const deskCopy = {
+  athlete: ['Registration details','My registration'],
+  federation: ['Federation decision','Federation queue'],
+  review: ['Registration decision','Applications for review'],
+  selection: ['Selection decision','Meet nominations']
+};
+const guidance = {
+  Draft:'Choose your discipline, then submit your registration for federation review.',
+  Submitted:'Your federation will check your registration and recommend it to LNOC.',
+  Recommended:'An LNOC reviewer will verify your registration or return it with a correction.',
+  Verified:'Your federation can now nominate you for the meet.',
+  Nominated:'The selection officer will decide your place on the meet roster.',
+  Selected:'You have a place on the meet entry list.',
+  Reserve:'You have a place on the reserve list.',
+  'Correction required':'Read the reviewer’s note, update your registration and submit again.'
+};
+function historyList(r){
+  return '<ol class="record-log">'+r.history.slice().reverse().map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
+}
 function detail(role,i) {
   const r=records[i],actions=availableActions(role,r);
-  return '<article class="panel detail" data-index="'+i+'"><p class="eyebrow">Participant record</p><div class="record-head"><h2>'+r.name+'</h2>'+badge(r.status)+'</div><dl><div><dt>Club</dt><dd>'+r.club+'</dd></div><div><dt>County</dt><dd>'+r.county+'</dd></div><div><dt>Discipline</dt><dd>'+r.discipline+'</dd></div></dl>'+
-    (r.note?'<p class="note"><b>Reviewer note</b><br>'+esc(r.note)+'</p>':'')+
-    (role==='athlete'&&actions.length?'<label>Registration discipline<select>'+disciplines.map(d=>'<option '+(d===r.discipline?'selected':'')+'>'+d+'</option>').join('')+'</select></label>':'')+
-    (role==='review'?'<label>Correction note<input maxlength="180" placeholder="Describe the change needed" aria-describedby="note-help"></label><p id="note-help" class="help">Required when returning a registration.</p>':'')+
-    '<div class="actions">'+actions.map(([id,t],j)=>'<button data-action="'+id+'" class="'+(j?'':'primary')+'">'+t[3]+'</button>').join('')+'</div><details><summary>Record history</summary><ol>'+r.history.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details></article>';
+  const initials=r.name.split(' ').map(word=>word[0]).slice(0,2).join('');
+  const heading='<div class="identity-strip"><div class="monogram" aria-hidden="true">'+initials+'</div><div><p class="record-label">'+(role==='athlete'?'Athlete profile':'Selected participant')+'</p><h2>'+r.name+'</h2></div></div>';
+  const facts=[['Club',r.club],['County',r.county],['Discipline',r.discipline]];
+  const note=r.note?'<p class="note"><b>Reviewer note</b><br>'+esc(r.note)+'</p>':'';
+  const discipline=role==='athlete'&&actions.length?'<label>Registration discipline<select>'+disciplines.map(d=>'<option '+(d===r.discipline?'selected':'')+'>'+d+'</option>').join('')+'</select></label>':'';
+  const correction=role==='review'?'<label>Correction note<input maxlength="180" placeholder="Describe the change needed" aria-describedby="note-help"></label><p id="note-help" class="help">Required when returning a registration.</p>':'';
+  const controls=actions.map(([id,t],j)=>'<button data-action="'+id+'" class="'+(j?'':'primary')+'">'+t[3]+'</button>').join('');
+  return '<article class="panel detail dossier" data-index="'+i+'" tabindex="-1">'+heading+'<div class="dossier-body"><div class="status-line"><span>Registration status</span>'+badge(r.status)+'</div><dl>'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><section class="decision-box"><h3>'+deskCopy[role][0]+'</h3><p class="desk-help">'+guidance[r.status]+'</p>'+note+discipline+correction+(controls?'<div class="actions">'+controls+'</div>':'')+'</section>'+(role==='athlete'?'':'<details><summary>Record history</summary>'+historyList(r)+'</details><button class="queue-return" data-queue-return>↑ Back to queue</button>')+'</div></article>';
+}
+function workspace(role) {
+  if(role==='athlete'){
+    const i=records.findIndex(r=>r.name===athleteName);
+    const persona='<label class="persona-control">Demo athlete<select id="persona">'+athletePersonas.map(name=>'<option '+(name===athleteName?'selected':'')+'>'+name+'</option>').join('')+'</select></label>';
+    return '<section class="panel athlete-tools">'+persona+'<a href="#overview">View meet register →</a></section><div class="athlete-layout">'+detail(role,i)+'<aside class="panel"><h2>Registration activity</h2>'+historyList(records[i])+'</aside></div>';
+  }
+  const content=queueContent(role);
+  const stageGroups={
+    federation:[['Submitted','Awaiting recommendation'],['Verified','Ready to nominate']],
+    review:[['Recommended','Awaiting review'],['Correction required','Returned for correction']],
+    selection:[['Nominated','Awaiting decision'],['Selected','Entry list'],['Reserve','Reserve list']]
+  };
+  const metrics=stageGroups[role].map(([state,label])=>'<div><span class="stage-dot s'+stages.indexOf(state)+'"></span><span>'+label+'</span><b>'+records.filter(r=>r.status===state).length+'</b></div>').join('');
+  return '<div class="desk-summary" aria-label="Meet status totals">'+metrics+'</div><div class="deskgrid officer-layout"><section class="panel queue-panel"><div class="queue-head"><h2>'+deskCopy[role][1]+' <small>'+eligible(role).length+'</small></h2><label class="filter">Search registrations<input id="query" type="search" value="'+esc(query)+'" placeholder="Name, club, county, discipline or status"></label></div><div id="queue">'+content.list+'</div></section><div id="detail">'+content.details+'</div></div>';
 }
 function eligible(role) {
   return records.filter((r,i)=>role==='athlete'?r.name===athleteName:availableActions(role,r).length);
@@ -277,19 +327,14 @@ function queueContent(role) {
   if(!rows.some(r=>records.indexOf(r)===picked))picked=rows.length?records.indexOf(rows[0]):null;
   return {list:rows.length?table(rows,true):'<p class="empty">'+(query?'No matching registrations. Try another name, discipline or status.':'Your queue is clear. Switch roles to move another record forward.')+'</p>', details:picked===null?'':detail(role,picked)};
 }
-function workspace(role) {
-  if(role==='athlete')return '<label class="panel persona">Demo athlete<select id="persona">'+athletePersonas.map(name=>'<option '+(name===athleteName?'selected':'')+'>'+name+'</option>').join('')+'</select></label><div class="deskgrid">'+detail(role,records.findIndex(r=>r.name===athleteName))+'<aside class="stack">'+entryList('Selected','Entry list')+entryList('Reserve','Reserve list')+'</aside></div>';
-  const content=queueContent(role);
-  return '<div class="deskgrid"><section class="panel"><h2>Participant queue <small>'+eligible(role).length+'</small></h2><label class="filter">Search registrations<input id="query" type="search" value="'+esc(query)+'" placeholder="Name, club, county, discipline or status"></label><div id="queue">'+content.list+'</div></section><div id="detail">'+content.details+'</div></div>';
-}
 function currentRole(){return location.hash.slice(1)}
 function render(){
   const id=currentRole(),role=Object.hasOwn(roles,id)?id:null;
-  if(role)roleContext=role;
+
   let title=role?tasks[role]:'Meet overview';
   if(!role&&id!=='overview'){app.innerHTML=home();document.title='Choose your role · LNOC';return}
   document.title=title+' · LNOC';
-  app.innerHTML='<div class="shell '+(collapsed?'compact':'')+'"><aside class="sidebar">'+nav(roleContext)+'<button data-collapse aria-label="'+(collapsed?'Expand':'Collapse')+' sidebar">'+(collapsed?'»':'« <span>Collapse sidebar</span>')+'</button></aside><div class="canvas"><header><button class="mobile-menu" data-menu aria-label="Open workspace navigation">'+icon('menu')+'</button><span class="crumb">Meet desk &nbsp; / &nbsp; <b>'+title+'</b></span>'+demoLabel+'</header><main id="main" tabindex="-1"><div class="pagehead"><div><p class="eyebrow">Monrovia Invitational 2027</p><h1>'+title+'</h1><p>'+(role?(role==='athlete'?athleteName:roles[role][1])+' · '+roles[role][0]:'Registration and selection progress across the meet.')+'</p></div>'+resetButton+'</div>'+(role?workspace(role):overview())+'</main></div></div>';
+  app.innerHTML='<div class="shell '+(collapsed?'compact':'')+'"><aside class="sidebar">'+nav()+'<button data-collapse aria-label="'+(collapsed?'Expand':'Collapse')+' sidebar">'+(collapsed?'»':'« <span>Collapse sidebar</span>')+'</button></aside><div class="canvas"><header><button class="mobile-menu" data-menu aria-label="Open workspace navigation">'+icon('menu')+'</button><span class="crumb">Meet desk &nbsp; / &nbsp; <b>'+title+'</b></span>'+demoLabel+'</header><main id="main" tabindex="-1"><div class="pagehead"><div><p class="eyebrow">Monrovia Invitational 2027</p><h1>'+title+'</h1><p>'+(role?(role==='athlete'?athleteName:roles[role][1])+' · '+roles[role][0]:'Registration and selection progress across the meet.')+'</p></div>'+resetButton+'</div>'+(role?workspace(role):overview())+'</main></div></div>';
 }
 app.addEventListener('change',e=>{
   if(e.target.id==='persona' && athletePersonas.includes(e.target.value)){
@@ -297,12 +342,23 @@ app.addEventListener('change',e=>{
   }
 });
 app.addEventListener('input',e=>{
+  if(e.target.id==='register-search'){
+    query=e.target.value;pageNumber=1;
+    document.querySelector('#register-rows').innerHTML=registerRows();
+    return;
+  }
   if(e.target.id!=='query')return;
   pageNumber=1; query=e.target.value; const result=queueContent(currentRole());
   document.querySelector('#queue').innerHTML=result.list;
   document.querySelector('#detail').innerHTML=result.details;
 });
 app.addEventListener('click',e=>{
+  const view=e.target.closest('[data-list]');
+  if(view){
+    listView=view.dataset.list;pageNumber=1;render();
+    app.querySelector('[data-list="'+listView+'"]').focus();
+    return;
+  }
   const sort=e.target.closest('[data-sort]'), page=e.target.closest('[data-page]');
   if(sort || page){
     if(sort){
@@ -315,10 +371,15 @@ app.addEventListener('click',e=>{
     (app.querySelector(selector)||app.querySelector('[data-page]:enabled'))?.focus();
     return;
   }
+  if(e.target.closest('[data-queue-return]')){
+    app.querySelector('[data-pick="'+picked+'"]').focus();
+    return;
+  }
   const pick=e.target.closest('[data-pick]');
+  if(pick && matchMedia('(max-width:960px)').matches){picked=Number(pick.dataset.pick);render();app.querySelector('article').focus();return}
   if(pick){picked=Number(pick.dataset.pick);render();app.querySelector('[data-pick="'+picked+'"]').focus();return}
   if(e.target.closest('[data-collapse]')){collapsed=!collapsed;render();app.querySelector('[data-collapse]').focus();return}
-  if(e.target.closest('[data-menu]')){drawer.innerHTML='<button data-close>Close menu</button>'+nav(roleContext);drawer.showModal();return}
+  if(e.target.closest('[data-menu]')){drawer.innerHTML='<button data-close>Close menu</button>'+nav();drawer.showModal();return}
   const opener=e.target.closest('[data-reset]');
   if(opener){resetOpener=opener;dialog.returnValue='';dialog.showModal();return}
   const button=e.target.closest('[data-action]');
@@ -347,6 +408,6 @@ document.querySelector('.skip').addEventListener('click',event=>{
   document.querySelector('main').focus();
 });
 drawer.addEventListener('click',e=>{if(e.target.closest('a,button'))drawer.close()});
-dialog.addEventListener('close',()=>{if(dialog.returnValue==='reset'){records=seed();athleteName=athletePersonas[0];picked=null;query='';pageNumber=1;sortKey='';descending=false;save('Sample registrations restored.');render();announce();app.querySelector('[data-reset]').focus()}else resetOpener?.focus()});
-window.addEventListener('hashchange',()=>{if(drawer.open)drawer.close();notice='';announce();picked=null;query='';pageNumber=1;sortKey='';descending=false;render();app.querySelector('main').focus();window.scrollTo(0,0)});
+dialog.addEventListener('close',()=>{if(dialog.returnValue==='reset'){records=seed();athleteName=athletePersonas[0];picked=null;query='';listView='all';pageNumber=1;sortKey='';descending=false;save('Sample registrations restored.');render();announce();app.querySelector('[data-reset]').focus()}else resetOpener?.focus()});
+window.addEventListener('hashchange',()=>{if(drawer.open)drawer.close();notice='';announce();picked=null;query='';listView='all';pageNumber=1;sortKey='';descending=false;render();app.querySelector('main').focus();window.scrollTo(0,0)});
 render();

@@ -3,8 +3,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
-async function check(browser, width) {
-  const page = await browser.newPage({viewport:{width,height:900}});
+async function check(browser, width, height) {
+  const page = await browser.newPage({viewport:{width,height}});
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const base = process.env.LNOC_TEST_URL || pathToFileURL(path.resolve('demo/index.html')).href;
@@ -22,6 +22,15 @@ async function check(browser, width) {
     for (const route of ['home','overview','athlete','federation','review','selection']) {
       await open(route);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),route+' overflow');
+      if (['federation','review','selection'].includes(route)) {
+        assert.equal(await page.locator('tbody tr').count(),5);
+        if(width<=960){
+          const row=page.locator('tbody [data-pick]').nth(2);
+          await row.click();
+          await page.getByRole('button',{name:'Back to queue',exact:false}).click();
+          assert.ok(await row.evaluate(e=>e===document.activeElement));
+        }
+      }
       if ([390,1366].includes(width)) await take(route);
     }
     await open('home');
@@ -56,7 +65,20 @@ async function check(browser, width) {
     assert.equal(state[0].status,'Selected');
     assert.equal(state[4].status,'Reserve');
     assert.deepEqual(await page.locator('.stat b').allTextContents(),[String(state.length),...['Recommended','Nominated','Selected'].map(s=>String(state.filter(r=>r.status===s).length))]);
-    assert.match(await page.locator('.stack').innerText(),/Ari Cole[\s\S]+Drew Vale/);
+    await page.locator('[data-list="Selected"]').click();
+    assert.match(await page.locator('tbody').innerText(),/Ari Cole/);
+    await page.locator('[data-list="Reserve"]').click();
+    assert.match(await page.locator('tbody').innerText(),/Drew Vale/);
+    await page.getByLabel('Search register').fill('Drew Vale');
+    assert.equal(await page.locator('tbody tr').count(),1);
+    if(width>=701){
+      assert.equal(await page.locator('.sidebar nav a').count(),6);
+      await page.getByLabel('Search register').fill('');
+      await page.locator('[data-list="all"]').click();
+      await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+      assert.ok(await page.locator('.sidebar').evaluate(e=>Math.abs(e.getBoundingClientRect().top)<1));
+      assert.ok(await page.locator('.sidebar nav a').last().evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
+    }
     if(width<701){
       await page.locator('[data-menu]').click();
       assert.ok(await page.locator('#drawer').isVisible());
@@ -114,12 +136,12 @@ async function check(browser, width) {
     await page.getByRole('searchbox').fill('Lee Finn');
     assert.match(await page.locator('.pager').innerText(),/Page 1 of 1/);
     assert.deepEqual(errors,[]);
-    console.log(width+'px passed');
+    console.log(width+'x'+height+' passed');
   } finally { await page.close(); }
 }
 
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
-  try { for(const width of [360,390,768,1024,1366,1440]) await check(browser,width); }
+  try { for(const [width,height] of [[360,640],[390,844],[768,1024],[1024,768],[1366,768],[1440,900]]) await check(browser,width,height); }
   finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1});
