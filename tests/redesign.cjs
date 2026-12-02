@@ -1,0 +1,89 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+async function check(browser, width) {
+  const page = await browser.newPage({viewport:{width,height:900}});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const base = process.env.LNOC_TEST_URL || pathToFileURL(path.resolve('demo/index.html')).href;
+  const open = async route => {
+    await page.goto(base+'#'+route);
+    await page.waitForFunction(() => document.title.endsWith('· LNOC'));
+    await page.waitForFunction(r => r==='home' ? !!document.querySelector('.entry') :
+      (r==='overview' ? !!document.querySelector('.stats') :
+      document.querySelector('.sidebar [aria-current]')?.hash==='#'+r),route);
+  };
+  const take = name => page.screenshot({path:'docs/qa/redesign/'+name+'-'+width+'.png',fullPage:true});
+  const click = action => page.locator('[data-action="'+action+'"]').click();
+  const snapshot = () => page.evaluate(()=>JSON.parse(localStorage.getItem('lnoc-meet-demo-v1')));
+  try {
+    for (const route of ['home','overview','athlete','federation','review','selection']) {
+      await open(route);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),route+' overflow');
+      if ([390,1366].includes(width)) await take(route);
+    }
+    await open('home');
+    await page.getByRole('link',{name:/Athlete Ari Cole/}).focus();
+    await page.keyboard.press('Enter');
+    await page.locator('select').selectOption('400 m');
+    await click('saveDraft');
+    await page.reload();
+    assert.equal(await page.locator('select').inputValue(),'400 m');
+    await click('submit');
+    await open('federation');
+    await page.getByRole('button',{name:'Lee Finn'}).click();
+    assert.match(await page.locator('article').innerText(),/Lee Finn/);
+    await page.getByRole('searchbox').fill('unmatched');
+    assert.match(await page.locator('#queue').innerText(),/No matching/);
+    await page.getByRole('searchbox').fill('cole');
+    await click('recommend');
+    await open('review');
+    await click('correct');
+    assert.ok(await page.locator('article input').evaluate(e=>!e.validity.valid));
+    await page.locator('article input').fill('Check <discipline> & resubmit');
+    await click('correct');
+    await open('athlete');
+    assert.match(await page.locator('.note').innerText(),/<discipline>/);
+    await click('submit');
+    await open('federation'); await click('recommend');
+    await open('review'); await click('verify');
+    await open('federation'); await click('nominate');
+    await open('selection'); await click('select'); await click('reserve');
+    await page.reload(); await open('overview');
+    const state = await snapshot();
+    assert.equal(state[0].status,'Selected');
+    assert.equal(state[4].status,'Reserve');
+    assert.deepEqual(await page.locator('.stat b').allTextContents(),['5','1','0','1']);
+    assert.match(await page.locator('.stack').innerText(),/Ari Cole[\s\S]+Drew Vale/);
+    if(width<701){
+      await page.locator('[data-menu]').click();
+      assert.ok(await page.locator('#drawer').isVisible());
+      await page.keyboard.press('Escape');
+      assert.ok(await page.locator('[data-menu]').evaluate(e=>document.activeElement===e));
+    } else {
+      await page.locator('[data-collapse]').click();
+      assert.ok(await page.locator('.compact').count());
+      await page.locator('[data-collapse]').click();
+    }
+    await page.locator('[data-reset]').focus();
+    await page.keyboard.press('Enter');
+    if ([390,1366].includes(width)) await take('confirm');
+    assert.equal(await page.evaluate(()=>document.activeElement.value),'cancel');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await snapshot(),state);
+    await page.locator('[data-reset]').click();
+    await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('lnoc-meet-demo-v1'))[0].status==='Draft');
+    assert.deepEqual((await snapshot()).map(r=>r.status),['Draft','Submitted','Recommended','Verified','Nominated']);
+    assert.deepEqual(errors,[]);
+    console.log(width+'px passed');
+  } finally { await page.close(); }
+}
+
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome'});
+  try { for(const width of [360,390,768,1024,1366,1440]) await check(browser,width); }
+  finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1});
