@@ -1,0 +1,5 @@
+LNOC public website redesign prototype — CoreX Digital Solutions
+Open index.html in a browser with internet access. Upload all three source files to a staging web directory to host. No build needed.
+Official delegation and leadership photographs reference the existing LNOC site. Other photos are illustrative Unsplash URLs, not verified event images. Replace remote images with authorized local files before production. LNOC logo is a temporary typographic treatment, not the official logo. News links lead to existing official articles; contact form opens a mail client, not a backend. No CMS, server-side form processing, or full content migration is implemented. Confirm image rights, contacts and roles before launch. Do not overwrite the existing live website before approval.
+
+Version 2: eight sport cards, searchable directory, LFA crest remote reference, temporary initials for other logos, six editorial summaries and category filters. External images require internet and have not been verified in a browser. Confirm membership and image rights before launch.
