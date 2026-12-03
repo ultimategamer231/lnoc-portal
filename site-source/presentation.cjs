@@ -1,3 +1,4 @@
+const {email}=require("./directories.cjs");
 const {eventShowcase}=require('./meets.cjs');
 // Shared presentation components for the public site.
 const paths = {
@@ -14,7 +15,7 @@ function footer({url,link,home}) {
     ['Explore',[['news','Newsroom'],['events','Events calendar'],['media','Media gallery']]],
     ['Resources',[['portal','Meet registration'],['contact','Committee enquiries']]]
   ];
-  return `<footer class="national-footer"><div class="wrap"><div class="footer-identity"><b>LNOC</b><div>Liberia National Olympic Committee<span>Excellence. Friendship. Respect.</span></div></div><div class="footer-columns">${groups.map(([label,items])=>`<nav aria-label="Footer ${label}"><h2>${label}</h2>${items.map(([route,title])=>link(url(route),title)).join('')}</nav>`).join('')}<div ${home?'id="contact"':''}><h2>Contact LNOC</h2><p>Monrovia, Liberia</p>${link('tel:+231886606320','+231 886 606 320')}${link('mailto:asg.lnoc@gmail.com','asg.lnoc@gmail.com')}</div></div><div class="footer-credit"><span>LNOC website concept</span><span>Design & development by <b>Corex Digital Solutions</b></span></div></div></footer>`;
+  return `<footer class="national-footer"><div class="wrap"><div class="footer-identity"><b>LNOC</b><div>Liberia National Olympic Committee<span>Excellence. Friendship. Respect.</span></div></div><div class="footer-columns">${groups.map(([label,items])=>`<nav aria-label="Footer ${label}"><h2>${label}</h2>${items.map(([route,title])=>link(url(route),title)).join('')}</nav>`).join('')}<div ${home?'id="contact"':''}><h2>Contact LNOC</h2><p>Monrovia, Liberia</p>${link('tel:+231886606320','+231 886 606 320')}${link('mailto:'+email,email)}</div></div><div class="footer-credit"><span>LNOC website concept</span><span>Design & development by <b>Corex Digital Solutions</b></span></div></div></footer>`;
 }
 
 function homepage({url,link,news,sports,events,photo,escape}) {

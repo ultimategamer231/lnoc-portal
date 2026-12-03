@@ -86,7 +86,10 @@ async function run() {
     await page.fill("#query", "zzzz");
     assert.equal(await items.count(), 0);
     await go("federations/");
-    assert.equal(await items.count(), 8);
+    assert.equal(await items.count(), 11);
+    await page.getByRole("button",{name:"Team sports",exact:true}).click();
+    assert.equal(await items.count(), 4);
+    await page.getByRole("button",{name:"All",exact:true}).click();
     await page.fill("#query", "Athletics");
     assert.equal(await items.count(), 1);
     await items.first().click();
@@ -94,11 +97,31 @@ async function run() {
 
     await go("events/");
     assert.equal(await items.count(), 15);
-    await page.selectOption("#filter", "Past date");
+    await page.getByRole("button",{name:"Past",exact:true}).click();
     assert.equal(await items.count(), 8);
-    await page.selectOption("#filter", "Current / scheduled");
+    await page.getByRole("button",{name:"Upcoming",exact:true}).click();
     assert.equal(await items.count(), 7);
     await go("media/");
+    const views = page.getByRole("group", {name:"Media type"});
+    await views.getByRole("button", {name:"Photos", exact:true}).click();
+    assert.equal(await page.locator(".press-photo:visible").count(), 5);
+    assert.equal(await page.locator(".press-film:visible").count(), 0);
+    await page.locator(".press-photo").first().click();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator("#album-title").innerText(), "On the track");
+    await page.keyboard.press("Escape");
+    await views.getByRole("button", {name:"Videos", exact:true}).click();
+    const film = page.locator("video");
+    await film.evaluate(video => video.play());
+    assert.equal(await film.evaluate(video => Math.round(video.duration)), 15);
+    await views.getByRole("button", {name:"Albums", exact:true}).click();
+    assert(await film.evaluate(video => video.paused));
+    await page.reload();
+    assert.equal(await page.locator(".press-photo:visible").count(), 0);
+    await page.locator(".press-album").first().click();
+    await page.keyboard.press("ArrowLeft");
+    assert.match(await page.locator("[data-caption]").innerText(), /3 of 3/);
+    await page.keyboard.press("Escape");
     assert.equal(await items.count(), 8);
     await page.selectOption("#filter", "Development");
     assert.equal(await items.count(), 3);
@@ -114,6 +137,7 @@ async function run() {
     );
     await page.fill("[name=name]", "Fixture");
     await page.fill("[name=email]", "fixture@example.invalid");
+    await page.selectOption("[name=subject]", "General enquiry");
     await page.fill("[name=message]", "Test & review");
     const session = await page.context().newCDPSession(page);
     await session.send("Page.enable");
@@ -125,7 +149,7 @@ async function run() {
     await page.locator("form button").click();
     assert.match(
       await requested,
-      /^mailto:asg\.lnoc@gmail\.com\?.*Test%20%26%20review/,
+      /^mailto:info@liberianoc\.org\?.*Test%20%26%20review/,
     );
     assert.equal(await page.evaluate(() => localStorage.length), 0);
     await go("portal/");

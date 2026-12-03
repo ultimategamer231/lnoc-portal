@@ -144,6 +144,24 @@
       "title": "Surfing",
       "organization": "",
       "source": null
+    },
+    {
+      "slug": "swimming",
+      "title": "Swimming",
+      "organization": "",
+      "source": null
+    },
+    {
+      "slug": "judo",
+      "title": "Judo",
+      "organization": "",
+      "source": null
+    },
+    {
+      "slug": "volleyball",
+      "title": "Volleyball",
+      "organization": "",
+      "source": null
     }
   ],
   "events": [
