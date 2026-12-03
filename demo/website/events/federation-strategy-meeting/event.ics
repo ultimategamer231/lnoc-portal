@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Corex//LNOC showcase//EN
+BEGIN:VEVENT
+UID:federation-strategy-meeting-20270830@lnoc.example
+DTSTAMP:20261203T000000Z
+DTSTART:20270830T100000Z
+DTEND:20270830T130000Z
+SUMMARY:Sample event — Federation Strategy Meeting
+LOCATION:LNOC Secretariat\, Monrovia
+DESCRIPTION:Illustrative programme. A planning session for Liberia’s national sport federations.
+STATUS:TENTATIVE
+END:VEVENT
+END:VCALENDAR

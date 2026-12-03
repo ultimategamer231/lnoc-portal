@@ -67,6 +67,11 @@ async function run() {
       "leadership",
     ])
       assert.equal(await page.locator("#" + id).count(), 1);
+    await page.clock.install({time:new Date("2026-12-03T12:00:00Z")});
+    for (const [label,count] of [["Upcoming",4],["Past",2],["Federations",1],["All",4]]) {
+      await page.locator("[data-meet-filters]").getByRole("button",{name:label,exact:true}).click();
+      assert.equal(await page.locator(".meet-card:visible").count(),count);
+    }
     await go("news/");
     assert.equal(await items.count(), 11);
     await page.selectOption("#filter", "Olympics");
@@ -86,13 +91,13 @@ async function run() {
     assert.equal(await items.count(), 1);
     await items.first().click();
     assert.match(await page.locator("h1").innerText(), /Athletics/);
-    await page.clock.install({ time: new Date("2026-12-03T12:00:00Z") });
+
     await go("events/");
-    assert.equal(await items.count(), 11);
+    assert.equal(await items.count(), 15);
     await page.selectOption("#filter", "Past date");
     assert.equal(await items.count(), 8);
     await page.selectOption("#filter", "Current / scheduled");
-    assert.equal(await items.count(), 3);
+    assert.equal(await items.count(), 7);
     await go("media/");
     assert.equal(await items.count(), 8);
     await page.selectOption("#filter", "Development");

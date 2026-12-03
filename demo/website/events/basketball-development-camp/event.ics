@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Corex//LNOC showcase//EN
+BEGIN:VEVENT
+UID:basketball-development-camp-20270826@lnoc.example
+DTSTAMP:20261203T000000Z
+DTSTART:20270826T090000Z
+DTEND:20270826T160000Z
+SUMMARY:Sample event — Basketball Development Camp
+LOCATION:Paynesville Sports Arena\, Monrovia
+DESCRIPTION:Illustrative programme. A skills camp for young athletes and emerging players.
+STATUS:TENTATIVE
+END:VEVENT
+END:VCALENDAR
