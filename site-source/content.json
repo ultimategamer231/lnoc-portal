@@ -1,0 +1,273 @@
+{
+  "news": [
+    {
+      "slug": "handball-technical-coaching-course",
+      "title": "Handball coaches train at the SKD Sports Complex",
+      "source": "https://www.liberianoc.org/2026/08/04/handball-technical-coaching-courses-july-2026/",
+      "summary": "Coaches received practical and classroom instruction at SKD Sports Complex, July 6–12.",
+      "category": "Development",
+      "date": "4 Aug 2026"
+    },
+    {
+      "slug": "lnoc-strategic-planning-seminars",
+      "title": "A seven-year plan for sport in Liberia",
+      "source": "https://www.liberianoc.org/2026/08/04/lnoc-strategic-plan-seminar/",
+      "summary": "A seven-year strategic framework was discussed at a July 17–21 seminar in Monrovia.",
+      "category": "Governance",
+      "date": "4 Aug 2026"
+    },
+    {
+      "slug": "2026-olympic-day-celebration",
+      "title": "Olympic Day in Monrovia",
+      "source": "https://www.liberianoc.org/2026/08/04/2026-olympic-day-celebration/",
+      "summary": "The June 27 celebration brought athletes and the public together to promote sport and Olympic values.",
+      "category": "Olympics",
+      "date": "4 Aug 2026"
+    },
+    {
+      "slug": "dakar-youth-olympic-games-2026",
+      "title": "Dakar Youth Olympic Games 2026",
+      "source": "https://www.liberianoc.org/2026/05/18/update-on-dakar-youth-olympic-games-2026/",
+      "summary": "An LNOC update on preparations for Dakar.",
+      "category": "Olympics",
+      "date": "18 May 2026"
+    },
+    {
+      "slug": "lnoc-2026-general-assembly-meeting",
+      "title": "LNOC 2026 General Assembly meeting",
+      "source": "https://www.liberianoc.org/2026/01/17/lnoc-2026-general-assembly-meeting/",
+      "summary": "LNOC reported completing its 2025 assembly at the beginning of 2026.",
+      "category": "Governance",
+      "date": "17 Jan 2026"
+    },
+    {
+      "slug": "liberian-ambassador-welcomes-olympic-team-in-tokyo",
+      "title": "Liberian ambassador welcomes Olympic team in Tokyo",
+      "source": "https://www.liberianoc.org/2021/10/05/liberian-ambassador-to-tokyo-shares-message-with-2020-team/",
+      "summary": "The Olympic delegation visited the Liberian embassy in Japan.",
+      "category": "Olympics",
+      "date": "5 Oct 2021"
+    },
+    {
+      "slug": "go-team-liberia-interviews-lnoc-members",
+      "title": "Go Team Liberia interviews LNOC members",
+      "source": "https://www.liberianoc.org/2021/10/05/lnoc-olympic-interviews/",
+      "summary": "Sports leaders shared their experiences of Tokyo 2020.",
+      "category": "Olympics",
+      "date": "5 Oct 2021"
+    },
+    {
+      "slug": "fotbalnet-tournament-in-monrovia",
+      "title": "Fotbalnet tournament in Monrovia",
+      "source": "https://www.liberianoc.org/2020/03/25/fotbalnet/",
+      "summary": "LNOC reported the launch of the tournament.",
+      "category": "Development",
+      "date": "25 Mar 2020"
+    }
+  ],
+  "sports": [
+    {
+      "slug": "football",
+      "title": "Football",
+      "organization": "Liberia Football Association",
+      "source": "https://www.liberiafa-lr.com/"
+    },
+    {
+      "slug": "athletics",
+      "title": "Athletics",
+      "organization": "Liberia Athletics Federation",
+      "source": "https://www.lafliberia.org/about/"
+    },
+    {
+      "slug": "basketball",
+      "title": "Basketball",
+      "organization": "Liberia Basketball Federation",
+      "source": "https://about.fiba.basketball/en/regions/africa/national-federations/94-liberia"
+    },
+    {
+      "slug": "handball",
+      "title": "Handball",
+      "organization": "",
+      "source": "https://www.liberianoc.org/2026/08/04/handball-technical-coaching-courses-july-2026/"
+    },
+    {
+      "slug": "boxing",
+      "title": "Boxing",
+      "organization": "",
+      "source": null
+    },
+    {
+      "slug": "taekwondo",
+      "title": "Taekwondo",
+      "organization": "",
+      "source": null
+    },
+    {
+      "slug": "table-tennis",
+      "title": "Table tennis",
+      "organization": "",
+      "source": null
+    },
+    {
+      "slug": "surfing",
+      "title": "Surfing",
+      "organization": "",
+      "source": null
+    }
+  ],
+  "events": [
+    {
+      "slug": "coaches-and-technical-training",
+      "title": "Coaches & technical training",
+      "venue": "Monrovia, Liberia",
+      "date": "Jan–Dec 2026",
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "precision": "window"
+    },
+    {
+      "slug": "national-federation-championships",
+      "title": "National federation championships",
+      "venue": "Liberia",
+      "date": "Jan–Dec 2026",
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "precision": "window"
+    },
+    {
+      "slug": "anoc-general-assembly",
+      "title": "ANOC General Assembly",
+      "venue": "Venue TBA",
+      "date": "31 Oct–Dec 2026 (listed range)",
+      "start": "2026-10-31",
+      "end": "2026-12-31",
+      "precision": "window"
+    },
+    {
+      "slug": "dakar-youth-olympic-games",
+      "title": "Dakar Youth Olympic Games",
+      "venue": "Dakar, Senegal",
+      "date": "31 Oct–13 Nov 2026",
+      "start": "2026-10-31",
+      "end": "2026-11-13",
+      "precision": "day"
+    },
+    {
+      "slug": "tennis-technical-coaching",
+      "title": "Tennis technical coaching",
+      "venue": "Location not listed",
+      "date": "October 2026",
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "precision": "window"
+    },
+    {
+      "slug": "strategic-planning-seminar",
+      "title": "Strategic planning seminar",
+      "venue": "Monrovia",
+      "date": "17–21 Jul 2026",
+      "start": "2026-07-17",
+      "end": "2026-07-21",
+      "precision": "day"
+    },
+    {
+      "slug": "handball-technical-coaching",
+      "title": "Handball technical coaching",
+      "venue": "SKD Sports Complex",
+      "date": "6–12 Jul 2026",
+      "start": "2026-07-06",
+      "end": "2026-07-12",
+      "precision": "day",
+      "featured": true
+    },
+    {
+      "slug": "lnoc-olympic-day-celebration",
+      "title": "LNOC Olympic Day celebration",
+      "venue": "Monrovia",
+      "date": "27 Jun 2026",
+      "start": "2026-06-27",
+      "end": "2026-06-27",
+      "precision": "day",
+      "featured": true
+    },
+    {
+      "slug": "international-olympic-day",
+      "title": "International Olympic Day",
+      "venue": "Global",
+      "date": "23 Jun 2026",
+      "start": "2026-06-23",
+      "end": "2026-06-23",
+      "precision": "day"
+    },
+    {
+      "slug": "milano-cortina-winter-olympics",
+      "title": "Milano Cortina Winter Olympics",
+      "venue": "Italy",
+      "date": "6–22 Feb 2026",
+      "start": "2026-02-06",
+      "end": "2026-02-22",
+      "precision": "day"
+    },
+    {
+      "slug": "fifa-world-cup-qualifiers",
+      "title": "FIFA World Cup qualifiers",
+      "venue": "Various African countries",
+      "date": "Nov 2023–Nov 2025",
+      "start": "2023-11-01",
+      "end": "2025-11-30",
+      "precision": "window"
+    }
+  ],
+  "gallery": [
+    {
+      "title": "Liberia at the Olympic Games",
+      "category": "Olympics"
+    },
+    {
+      "title": "Media Gallery 2",
+      "category": "Community"
+    },
+    {
+      "title": "2025 Youth Olympic event",
+      "category": "Community"
+    },
+    {
+      "title": "2026 Olympic Day celebration",
+      "category": "Community"
+    },
+    {
+      "title": "Dakar 2026 Youth Olympic Games",
+      "category": "Olympics"
+    },
+    {
+      "title": "2026 Tennis technical coaching",
+      "category": "Development"
+    },
+    {
+      "title": "Handball coaching courses",
+      "category": "Development"
+    },
+    {
+      "title": "Strategic plan seminars",
+      "category": "Development"
+    }
+  ],
+  "leaders": [
+    {
+      "name": "Cllr. Sylvester D. Rennie",
+      "role": "President"
+    },
+    {
+      "name": "Mr. Malcolm W. Joseph",
+      "role": "VP for Administration"
+    },
+    {
+      "name": "Mr. Kouty Mawenh",
+      "role": "VP for Technical Affairs"
+    },
+    {
+      "name": "Madam D. Sheba Brown",
+      "role": "VP for Women Affairs"
+    }
+  ]
+}

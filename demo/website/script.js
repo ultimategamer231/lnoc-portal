@@ -1,17 +1,147 @@
-const base='https://www.liberianoc.org/';const photos=[base+'wp-content/uploads/2021/07/opening-ceremony-liberia-e1779016533956.jpeg',base+'wp-content/uploads/elementor/thumbs/OC_2016TeamLBR-paf42q2zieayj1tkvbwcze2bm1jo61egm82pkiyubk.jpeg'];const slides=[['One nation.<br>One Olympic <em>dream.</em>','Celebrating our athletes, empowering communities and inspiring the next generation through sport.'],['A legacy of<br><em>excellence.</em>','Discover Liberia’s Olympic journey and the people behind it.']];let current=0;function show(i){current=(i+slides.length)%slides.length;document.querySelector('.hero').style.backgroundImage=`linear-gradient(90deg,#07182deb,#07182d25),url('${photos[current]}')`;document.querySelector('#hero-title').innerHTML=slides[current][0];document.querySelector('#hero-text').textContent=slides[current][1];document.querySelector('#slide-number').textContent=`0${current+1} / 02`;}document.querySelector('#prev').onclick=()=>show(current-1);document.querySelector('#next').onclick=()=>show(current+1);const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open')));nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){menu.click();menu.focus()}});const articles=[["Handball technical coaching course", "2026/08/04/handball-technical-coaching-courses-july-2026/", "Coaches received practical and classroom instruction at SKD Sports Complex, July 6–12.", "1517649763962-0c623066013b", "Development", "4 Aug 2026"], ["LNOC strategic planning seminars", "2026/08/04/lnoc-strategic-plan-seminar/", "A seven-year strategic framework was discussed at a July 17–21 seminar in Monrovia.", "1524758631624-e2822e304c36", "Governance", "4 Aug 2026"], ["2026 Olympic Day celebration", "2026/08/04/2026-olympic-day-celebration/", "The June 27 celebration brought athletes and the public together to promote sport and Olympic values.", "1552674605-db6ffd4facb5", "Olympics", "4 Aug 2026"], ["Dakar Youth Olympic Games 2026", "2026/05/18/update-on-dakar-youth-olympic-games-2026/", "An LNOC update on preparations for Dakar.", "1530549387789-4c1017266635", "Olympics", "18 May 2026"], ["LNOC 2026 General Assembly meeting", "2026/01/17/lnoc-2026-general-assembly-meeting/", "LNOC reported completing its 2025 assembly at the beginning of 2026.", "1511578314322-379afb476865", "Governance", "17 Jan 2026"], ["Liberian ambassador welcomes Olympic team in Tokyo", "2021/10/05/liberian-ambassador-to-tokyo-shares-message-with-2020-team/", "The Olympic delegation visited the Liberian embassy in Japan.", "1511578314322-379afb476865", "Olympics", "5 Oct 2021"], ["Go Team Liberia interviews LNOC members", "2021/10/05/lnoc-olympic-interviews/", "Sports leaders shared their experiences of Tokyo 2020.", "1552674605-db6ffd4facb5", "Olympics", "5 Oct 2021"], ["Fotbalnet tournament in Monrovia", "2020/03/25/fotbalnet/", "LNOC reported the launch of the tournament.", "1517466787929-bc90951d0974", "Development", "25 Mar 2020"]];let category='All';function news(q=''){let found=articles.filter(a=>(category==='All'||a[4]===category)&&a.join(' ').toLowerCase().includes(q.toLowerCase()));document.querySelector('#articles').innerHTML=found.map((a,i)=>`<article class="editorial-card ${i===0?'featured':''}"><a class="news-image" href="${base+a[1]}" style="background-image:url(https://images.unsplash.com/photo-${a[3]}?auto=format&fit=crop&w=1000&q=85)"><span>${a[4]}</span></a><div class="copy"><small>${a[5]} · LNOC PRESS</small><h3>${a[0]}</h3><p>${a[2]}</p><a href="${base+a[1]}">Read official story ↗</a></div></article>`).join('');document.querySelector('#empty').hidden=!!found.length}news();document.querySelector('#search').oninput=e=>news(e.target.value);document.querySelectorAll('#news-filters button').forEach(b=>b.onclick=()=>{category=b.dataset.filter;document.querySelectorAll('#news-filters button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});news(document.querySelector('#search').value)});document.querySelector('#fed-search').oninput=e=>{let n=0;document.querySelectorAll('.fed-card').forEach(c=>{c.hidden=!c.dataset.name.toLowerCase().includes(e.target.value.toLowerCase());if(!c.hidden)n++});document.querySelector('#fed-empty').hidden=!!n};const leaders=[['Cllr. Sylvester D. Rennie','President','2026/05/resized_photo_1-1-300x300.jpg'],['Mr. Malcolm W. Joseph','VP for Administration','2026/05/Malcom-Joseph-1-768x825.png'],['Mr. Kouty Mawenh','VP for Technical Affairs','2026/06/25-768x830.png'],['Madam D. Sheba Brown','VP for Women Affairs','2026/06/5-1-768x852.png']];document.querySelector('#leaders').innerHTML=leaders.map(a=>`<article class="card leader"><img loading="lazy" src="${base}wp-content/uploads/${a[2]}" alt=""><div class="copy"><h3>${a[0]}</h3><small>${a[1]}</small></div></article>`).join('');const box=document.querySelector('#lightbox');const stock=id=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=85`;
-const gallery=[
-['Liberia at the Olympic Games','Olympics',photos[0],'LNOC delegation photograph'],
-['Media Gallery 2','Community',photos[1],'Illustrative cover from LNOC delegation photographs'],
-['2025 Youth Olympic event','Community',stock('1552674605-db6ffd4facb5'),'Illustrative sports photograph'],
-['2026 Olympic Day celebration','Community',stock('1517649763962-0c623066013b'),'Illustrative sports photograph'],
-['Dakar 2026 Youth Olympic Games','Olympics',stock('1530549387789-4c1017266635'),'Illustrative sports photograph'],
-['2026 Tennis technical coaching','Development',stock('1595435934249-5df7ed86e1c0'),'Illustrative tennis photograph'],
-['Handball coaching courses','Development',stock('1546519638-68e109498ffc'),'Illustrative indoor sports photograph'],
-['Strategic plan seminars','Development',stock('1511578314322-379afb476865'),'Illustrative conference photograph']];
-let visibleGallery=gallery, photoIndex=0;
-function renderGallery(group='All'){visibleGallery=gallery.filter(g=>group==='All'||g[1]===group);const grid=document.querySelector('#photos');grid.replaceChildren();visibleGallery.forEach((g,i)=>{const b=document.createElement('button');b.className='album-card';b.type='button';b.setAttribute('aria-label','View '+g[0]);const img=new Image();img.loading='lazy';img.src=g[2];img.alt=g[3];img.onerror=()=>{img.hidden=true;b.classList.add('image-unavailable')};b.append(img);const t=document.createElement('div');t.className='album-text';t.innerHTML=`<small>${g[1]} · ${g[3]}</small><h3>${g[0]}</h3><span>View photograph ↗</span>`;b.append(t);b.onclick=()=>{showPhoto(i);box.showModal()};grid.append(b)})}
-function showPhoto(i){photoIndex=(i+visibleGallery.length)%visibleGallery.length;const g=visibleGallery[photoIndex];const img=box.querySelector('img');img.hidden=false;img.onerror=()=>{img.hidden=true;document.querySelector('#photo-caption').textContent=g[3]+' · Image unavailable; see official archive.'};img.src=g[2];img.alt=g[3];document.querySelector('#photo-title').textContent=g[0];document.querySelector('#photo-caption').textContent=g[3]+' · '+(photoIndex+1)+' / '+visibleGallery.length;}
-renderGallery();document.querySelectorAll('#gallery-filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#gallery-filters button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderGallery(b.dataset.group)});document.querySelector('#photo-prev').onclick=()=>showPhoto(photoIndex-1);document.querySelector('#photo-next').onclick=()=>showPhoto(photoIndex+1);box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showPhoto(photoIndex+(e.key==='ArrowLeft'?-1:1))}});document.querySelector('#close').onclick=()=>box.close();box.onclick=e=>{if(e.target===box)box.close()};
-document.querySelector('#enquiry').onsubmit=e=>{e.preventDefault();let d=new FormData(e.target);location.href='mailto:asg.lnoc@gmail.com?subject='+encodeURIComponent('Website enquiry from '+d.get('name'))+'&body='+encodeURIComponent(d.get('message')+'\n\nReply to: '+d.get('email'))};
+const menu = document.querySelector(".menu");
+const navigation = document.querySelector("#menu");
 
-const events=[["Coaches & technical training", "Monrovia, Liberia", "Jan–Dec 2026", "2026-01-01", "2026-12-31"], ["National federation championships", "Liberia", "Jan–Dec 2026", "2026-01-01", "2026-12-31"], ["ANOC General Assembly", "Venue TBA", "31 Oct–Dec 2026 (listed range)", "2026-10-31", "2026-12-31"], ["Dakar Youth Olympic Games", "Dakar, Senegal", "31 Oct–13 Nov 2026", "2026-10-31", "2026-11-13"], ["Tennis technical coaching", "Location not listed", "October 2026", "2026-10-01", "2026-10-31"], ["Strategic planning seminar", "Monrovia", "17–21 Jul 2026", "2026-07-17", "2026-07-21"], ["Handball technical coaching", "SKD Sports Complex", "6–12 Jul 2026", "2026-07-06", "2026-07-12"], ["LNOC Olympic Day celebration", "Monrovia", "27 Jun 2026", "2026-06-27", "2026-06-27"], ["International Olympic Day", "Global", "23 Jun 2026", "2026-06-23", "2026-06-23"], ["Milano Cortina Winter Olympics", "Italy", "6–22 Feb 2026", "2026-02-06", "2026-02-22"], ["FIFA World Cup qualifiers", "Various African countries", "Nov 2023–Nov 2025", "2023-11-01", "2025-11-30"]];function renderEvents(filter='All'){const today=new Date().toISOString().slice(0,10);const list=events.filter(e=>filter==='All'||(filter==='Past'?e[4]<today:e[4]>=today));document.querySelector('#event-list').innerHTML=list.map(e=>`<article class="event-card"><div class="event-date">${e[2]}</div><div><small>${e[4]<today?'PAST':e[3]>today?'SCHEDULED':'LISTED DATE RANGE'}</small><h3>${e[0]}</h3><p>${e[1]}</p></div><a href="${base}lnoc-events/" aria-label="Official calendar: ${e[0]}">↗</a></article>`).join('')||'<p>No events in this category.</p>'}renderEvents();document.querySelectorAll('#event-filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#event-filters button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderEvents(b.dataset.period)});
+menu.hidden = false;
+
+function setMenu(open) {
+  menu.setAttribute("aria-expanded", String(open));
+  navigation.classList.toggle("open", open);
+}
+menu.addEventListener("click", () =>
+  setMenu(menu.getAttribute("aria-expanded") === "false"),
+);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && navigation.classList.contains("open")) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener("focusin", (event) => {
+  if (!event.target.closest("header")) setMenu(false);
+});
+
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Monrovia",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).format(new Date());
+for (const event of document.querySelectorAll("[data-start]")) {
+  const past = event.dataset.end < today;
+  const upcoming = event.dataset.start > today;
+  event.dataset.category = past ? "Past date" : "Current / scheduled";
+  let status = "Listed date range";
+  if (past) status = "Past date";
+  else if (upcoming) status = "Scheduled";
+  else if (event.dataset.precision === "window")
+    status = "Listed programme window";
+  event.querySelector("[data-status]").textContent = status;
+}
+
+const tools = document.querySelector("[data-tools]");
+if (tools) {
+  tools.hidden = false;
+  const query = tools.querySelector("#query");
+  const filter = tools.querySelector("#filter");
+  const count = tools.querySelector("output");
+  const items = [...document.querySelectorAll("[data-item]")];
+  const url = new URL(location.href);
+  query.value = url.searchParams.get("q") || "";
+  const category = url.searchParams.get("category");
+  if (filter && [...filter.options].some((option) => option.value === category))
+    filter.value = category;
+
+  function filterList() {
+    const term = query.value.trim().toLowerCase();
+    let visible = 0;
+    for (const item of items) {
+      const text = item.textContent + " " + (item.dataset.search || "");
+      const matchesGroup =
+        !filter ||
+        filter.value === "All" ||
+        filter.value === item.dataset.category;
+      item.hidden = !(matchesGroup && text.toLowerCase().includes(term));
+      if (!item.hidden) visible++;
+    }
+    count.textContent = visible
+      ? visible + (visible === 1 ? " result" : " results")
+      : "No matches. Try a different search or filter.";
+    if (location.protocol === "file:") return;
+    if (query.value) url.searchParams.set("q", query.value);
+    else url.searchParams.delete("q");
+    if (filter && filter.value !== "All")
+      url.searchParams.set("category", filter.value);
+    else url.searchParams.delete("category");
+    if (location.href !== url.href) history.replaceState(null, "", url);
+  }
+  query.addEventListener("input", filterList);
+  filter?.addEventListener("change", filterList);
+  filterList();
+}
+
+const dialog = document.querySelector("dialog");
+if (dialog) {
+  const albums = [...document.querySelectorAll("[data-album]")];
+  let collection = [];
+  let index = 0;
+  function show(position) {
+    index = (position + collection.length) % collection.length;
+    const album = collection[index];
+    document.querySelector("#album-title").textContent =
+      album.querySelector("strong").textContent;
+    dialog
+      .querySelector("[data-art]")
+      .replaceChildren(album.querySelector("img").cloneNode());
+    dialog.querySelector("[data-caption]").textContent =
+      "Illustrated cover · " + (index + 1) + " of " + collection.length;
+  }
+  for (const album of albums) {
+    album.setAttribute("aria-haspopup", "dialog");
+    album.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      collection = albums.filter((item) => !item.hidden);
+      show(collection.indexOf(album));
+      dialog.showModal();
+    });
+  }
+  dialog.querySelector("[data-close]").onclick = () => dialog.close();
+  dialog.querySelector("[data-prev]").onclick = () => show(index - 1);
+  dialog.querySelector("[data-next]").onclick = () => show(index + 1);
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") show(index + 1);
+    if (event.key === "ArrowLeft") show(index - 1);
+  });
+}
+
+const form = document.querySelector("[data-enquiry]");
+if (form) {
+  form.hidden = false;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const recipient = document.querySelector('a[href^="mailto:"]').href;
+    const subject = encodeURIComponent(
+      "Website enquiry from " + data.get("name"),
+    );
+    const body = encodeURIComponent(
+      data.get("message") + "\n\nReply to: " + data.get("email"),
+    );
+    location.href = recipient + "?subject=" + subject + "&body=" + body;
+  });
+}
+
+const share = document.querySelector("[data-copy]");
+if (share && navigator.clipboard) {
+  share.hidden = false;
+  share.onclick = async () => {
+    const feedback = document.querySelector("[data-share-status]");
+    try {
+      await navigator.clipboard.writeText(location.href);
+      feedback.textContent = "Story link copied.";
+    } catch {
+      feedback.textContent = "Copy this page’s address from your browser.";
+    }
+  };
+}
