@@ -249,7 +249,7 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
       observer.unobserve(entry.target);
     }
   });
-  for (const block of document.querySelectorAll("main > section, .sport-file, .event-file, .office-map, .pathway-links, .message-panel, .office-panel")) {
+  for (const block of document.querySelectorAll("main > section, .pitch-story, .sport-split, .meet-card, .committee-band, .sport-file, .event-file, .visit-map, .pathway-links, .message-panel, .office-panel")) {
     if (block.getBoundingClientRect().top >= innerHeight) observer.observe(block);
   }
 }

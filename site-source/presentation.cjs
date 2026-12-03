@@ -15,14 +15,33 @@ function footer({url,link,home}) {
     ['Explore',[['news','Newsroom'],['events','Events calendar'],['media','Media gallery']]],
     ['Resources',[['portal','Meet registration'],['contact','Committee enquiries']]]
   ];
-  return `<footer class="national-footer"><div class="wrap"><div class="footer-identity"><b>LNOC</b><div>Liberia National Olympic Committee<span>Excellence. Friendship. Respect.</span></div></div><div class="footer-columns">${groups.map(([label,items])=>`<nav aria-label="Footer ${label}"><h2>${label}</h2>${items.map(([route,title])=>link(url(route),title)).join('')}</nav>`).join('')}<div ${home?'id="contact"':''}><h2>Contact LNOC</h2><p>Monrovia, Liberia</p>${link('tel:+231886606320','+231 886 606 320')}${link('mailto:'+email,email)}</div></div><div class="footer-credit"><span>LNOC website concept</span><span>Design & development by <b>Corex Digital Solutions</b></span></div></div></footer>`;
+  return `<footer class="national-footer"><div class="wrap"><div class="footer-identity"><b>LNOC</b><div>Liberia National Olympic Committee<span>Excellence. Friendship. Respect.</span></div></div><div class="footer-columns">${groups.map(([label,items])=>`<nav aria-label="Footer ${label}"><h2>${label}</h2>${items.map(([route,title])=>link(url(route),title)).join('')}</nav>`).join('')}<div ${home?'id="contact"':''}><h2>Contact LNOC</h2><p>Monrovia, Liberia</p>${link('tel:+231886606320','+231 886 606 320')}${link('mailto:'+email,email)}</div></div><div class="footer-credit"><span>LNOC website concept</span><span>Design & development by <b>Share Computer Services</b></span></div></div></footer>`;
+}
+
+function heroHeadline() {
+  const lines = ["One nation.", "One Olympic dream."];
+  const letterInterval = 90;
+  let delay = 80;
+  const content = lines.map(line => {
+    const words = line.split(" ").map(word => {
+      const letters = [...word].map(letter => {
+        const glyph = '<span class="typed-glyph" style="--ink-delay:' + delay + 'ms">' + letter + '</span>';
+        delay += letterInterval;
+        return glyph;
+      });
+      return '<span class="typed-word">' + letters.join("") + '</span>';
+    });
+    delay += 350;
+    return words.join(" ");
+  });
+  return '<h1 style="--ink-step:' + letterInterval + 'ms" aria-label="' + lines.join(" ") + '"><span aria-hidden="true">' + content.join("<br>") + '</span></h1>';
 }
 
 function homepage({url,link,news,sports,events,photo,escape}) {
   const shortcuts=[['flag','about','Our committee'],['sport','federations','Sports directory'],['calendar','events','Events & meets'],['photo','media','Media gallery']];
   const title=(name,route,action)=>`<div class="pitch-heading"><h2>${name}</h2>${link(url(route),action+' →')}</div>`;
   const story=n=>`<a class="pitch-story" href="${url('news/'+n.slug)}">${photo('',n.photo)}<div><small>${escape(n.category)}</small><h3>${escape(n.title)}</h3><p>${escape(n.summary)}</p><span>Read feature →</span></div></a>`;
-  return `<section id="home" class="opening"><picture><source media="(max-width:650px)" srcset="assets/photos/tokyo-mobile.webp"><img src="assets/photos/tokyo-parade.webp" width="1306" height="871" fetchpriority="high" alt="Liberia’s flag bearer leads the delegation at the Tokyo Olympic opening ceremony"></picture><div class="opening-shade"></div><div class="opening-copy wrap"><span class="flag-rule"></span><p class="overline">Liberia National Olympic Committee</p><h1>One nation.<br>One Olympic dream.</h1><p class="opening-intro">Celebrating Liberia’s athletes and the people growing sport across the country.</p><div class="actions">${link(url('about'),'About LNOC →','btn primary-action')}${link(url('portal'),'Meet registration','btn outline-action')}</div></div><span class="photo-credit">Team Liberia · Tokyo 2020</span></section>
+  return `<section id="home" class="opening"><picture><source media="(max-width:650px)" srcset="assets/photos/tokyo-mobile.webp"><img src="assets/photos/tokyo-parade.webp" width="1306" height="871" fetchpriority="high" alt="Liberia’s flag bearer leads the delegation at the Tokyo Olympic opening ceremony"></picture><div class="opening-shade"></div><div class="opening-copy wrap"><span class="flag-rule"></span><p class="overline">Liberia National Olympic Committee</p>${heroHeadline()}<p class="opening-intro">Celebrating Liberia’s athletes and the people growing sport across the country.</p><div class="actions">${link(url('about'),'About LNOC →','btn primary-action')}${link(url('portal'),'Meet registration','btn outline-action')}</div></div><span class="photo-credit">Team Liberia · Tokyo 2020</span></section>
 <div class="wrap pitch-body"><nav class="shortcut-bar" aria-label="Explore LNOC">${shortcuts.map(([key,route,name])=>`<a href="${url(route)}">${icon(key)}<span>${name}</span><i aria-hidden="true">↗</i></a>`).join('')}</nav>
 <section id="news" class="pitch-section">${title('Latest news','news','All news')}<div class="story-grid">${news.filter(n=>n.sample).map(story).join('')}</div></section>
 <section id="sports" class="sport-split"><div class="sport-photo">${photo('','track-paris','Joseph Fahnbulleh on the track at Paris 2024')}<span>Paris 2024 · Athletics</span></div><div class="sport-copy"><small>Sport in Liberia</small><h2>Find your sport.</h2><p>Explore Liberia’s disciplines and the federations behind them.</p>${sports.slice(0,3).map(s=>link(url('federations/'+s.slug),s.title+' →')).join('')}${link(url('federations'),'Full sports directory →','directory-link')}</div></section>
