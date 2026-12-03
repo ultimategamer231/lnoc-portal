@@ -886,3 +886,21 @@ header { background:white; }
 .map-canvas .map-toggle {position:absolute;bottom:14px;right:14px;background:white;color:#102a49;border:1px solid #9eb0c4;box-shadow:0 2px 8px #18324d26}
 .map-canvas iframe {position:absolute;inset:0}
 @media(max-width:600px) { .map-canvas {min-height:225px} }
+
+/* Homepage opening sequence. The full headline occupies its final space from first paint. */
+.typed-word {white-space:nowrap}
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled) {
+  .typed-glyph {position:relative;animation:ink-letter 1ms steps(1,end) var(--ink-delay) backwards}
+  .typed-glyph::after {
+    position:absolute;content:"";left:100%;top:.16em;height:.8em;width:2px;
+    background:#ff8997;opacity:0;animation:typing-caret var(--ink-step) step-end var(--ink-delay);
+  }
+}
+@keyframes ink-letter {from {opacity:0} to {opacity:1}}
+@keyframes typing-caret {from {opacity:1} to {opacity:0}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .shortcut-bar i,.pitch-heading a,.pitch-story .cover,.press-photo img {transition:transform 160ms ease-out}
+  .shortcut-bar a:hover i {transform:translate(2px,-2px)}
+  .pitch-heading a:hover {transform:translateX(2px)}
+  .pitch-story:hover .cover,.press-photo:hover img {transform:scale(1.015)}
+}

@@ -64,7 +64,7 @@ function page(route, title, description, content) {
 <script defer src="${base}script.js"></script>
 </head>
 <body class="area-${section} ${routeClass}">
-<div class="page-progress" aria-hidden="true"></div>
+${route ? '<div class="page-progress" aria-hidden="true"></div>' : ""}
 <a class="skip" href="#main">Skip to content</a>
 <div class="utility"><div class="wrap"><span>Liberia National Olympic Committee</span><div class="utility-contact">${link("tel:+231886606320",phone)}${link("mailto:"+email,email)}</div></div></div>
 <header><div class="wrap bar"><a class="brand" href="${url("")}"><img width="72" height="46" src="${base}assets/lnoc-logo.webp" alt=""><span class="mast-name">Liberia National<br>Olympic Committee</span></a><button class="menu" hidden aria-controls="menu" aria-expanded="false">Menu</button>
