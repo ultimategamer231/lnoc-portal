@@ -93,7 +93,7 @@ if (dialog) {
       .querySelector("[data-art]")
       .replaceChildren(album.querySelector("img").cloneNode());
     dialog.querySelector("[data-caption]").textContent =
-      "Illustrated cover · " + (index + 1) + " of " + collection.length;
+      "LNOC archive · " + (index + 1) + " of " + collection.length;
   }
   for (const album of albums) {
     album.setAttribute("aria-haspopup", "dialog");

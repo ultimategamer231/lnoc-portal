@@ -1,12 +1,40 @@
 {
   "news": [
     {
+      "slug": "carrying-liberia",
+      "title": "Carrying Liberia into the Games",
+      "category": "Olympic culture",
+      "photo": "tokyo-parade",
+      "summary": "The opening ceremony offers a different view of competition. For a moment, every discipline walks together behind one flag.",
+      "body": "In the photograph from Tokyo, the Liberian flag rises above the delegation. The frame holds two kinds of movement: a team advancing together and one person keeping the flag aloft. Long before the individual starts and finishes, this is a shared entrance.",
+      "sample": true
+    },
+    {
+      "slug": "inside-the-bend",
+      "title": "Inside the bend of the 200 metres",
+      "category": "Athletics",
+      "photo": "track-paris",
+      "summary": "A closer look at the transition that makes the 200 metres such a distinctive race.",
+      "body": "The bend asks a sprinter to build speed along a curve. Coming off it, the lane straightens and the finish line comes into view. Watch the shoulders, the rhythm of the arms and the way the runner carries speed through that change. Our archive photograph features Liberia’s Joseph Fahnbulleh in Paris.",
+      "sample": true
+    },
+    {
+      "slug": "reading-the-court",
+      "title": "Reading the court, one pass ahead",
+      "category": "Basketball",
+      "photo": "basketball-action",
+      "summary": "Spacing, timing and the decisions that give a basketball possession its shape.",
+      "body": "Follow the players away from the ball. A cut draws a defender into the lane. A teammate shifts toward the corner. By the time the pass arrives, the work that created the opening has already happened. This feature pairs that idea with an image from Liberia’s under-16 basketball coverage.",
+      "sample": true
+    },
+    {
       "slug": "handball-technical-coaching-course",
       "title": "Handball coaches train at the SKD Sports Complex",
       "source": "https://www.liberianoc.org/2026/08/04/handball-technical-coaching-courses-july-2026/",
       "summary": "Coaches received practical and classroom instruction at SKD Sports Complex, July 6–12.",
       "category": "Development",
-      "date": "4 Aug 2026"
+      "date": "4 Aug 2026",
+      "photo": "handball"
     },
     {
       "slug": "lnoc-strategic-planning-seminars",
@@ -14,7 +42,8 @@
       "source": "https://www.liberianoc.org/2026/08/04/lnoc-strategic-plan-seminar/",
       "summary": "A seven-year strategic framework was discussed at a July 17–21 seminar in Monrovia.",
       "category": "Governance",
-      "date": "4 Aug 2026"
+      "date": "4 Aug 2026",
+      "photo": "seminar"
     },
     {
       "slug": "2026-olympic-day-celebration",
@@ -22,7 +51,8 @@
       "source": "https://www.liberianoc.org/2026/08/04/2026-olympic-day-celebration/",
       "summary": "The June 27 celebration brought athletes and the public together to promote sport and Olympic values.",
       "category": "Olympics",
-      "date": "4 Aug 2026"
+      "date": "4 Aug 2026",
+      "photo": "olympic-day"
     },
     {
       "slug": "dakar-youth-olympic-games-2026",
@@ -30,7 +60,8 @@
       "source": "https://www.liberianoc.org/2026/05/18/update-on-dakar-youth-olympic-games-2026/",
       "summary": "An LNOC update on preparations for Dakar.",
       "category": "Olympics",
-      "date": "18 May 2026"
+      "date": "18 May 2026",
+      "photo": "dakar"
     },
     {
       "slug": "lnoc-2026-general-assembly-meeting",
@@ -221,53 +252,65 @@
   "gallery": [
     {
       "title": "Liberia at the Olympic Games",
-      "category": "Olympics"
+      "category": "Olympics",
+      "photo": "rio"
     },
     {
       "title": "Media Gallery 2",
-      "category": "Community"
+      "category": "Community",
+      "photo": "archive"
     },
     {
       "title": "2025 Youth Olympic event",
-      "category": "Community"
+      "category": "Community",
+      "photo": "youth"
     },
     {
       "title": "2026 Olympic Day celebration",
-      "category": "Community"
+      "category": "Community",
+      "photo": "olympic-day"
     },
     {
       "title": "Dakar 2026 Youth Olympic Games",
-      "category": "Olympics"
+      "category": "Olympics",
+      "photo": "dakar"
     },
     {
       "title": "2026 Tennis technical coaching",
-      "category": "Development"
+      "category": "Development",
+      "photo": "tennis"
     },
     {
       "title": "Handball coaching courses",
-      "category": "Development"
+      "category": "Development",
+      "photo": "handball"
     },
     {
       "title": "Strategic plan seminars",
-      "category": "Development"
+      "category": "Development",
+      "photo": "seminar"
     }
   ],
   "leaders": [
     {
       "name": "Cllr. Sylvester D. Rennie",
-      "role": "President"
+      "role": "President",
+      "photo": "leadership-president"
     },
     {
       "name": "Mr. Malcolm W. Joseph",
-      "role": "VP for Administration"
+      "role": "VP for Administration",
+      "photo": "leadership-administration"
     },
     {
       "name": "Mr. Kouty Mawenh",
-      "role": "VP for Technical Affairs"
+      "role": "VP for Technical Affairs",
+      "photo": "leadership-technical"
     },
     {
       "name": "Madam D. Sheba Brown",
-      "role": "VP for Women Affairs"
+      "role": "VP for Women Affairs",
+      "photo": "leadership-womens"
     }
   ]
 }

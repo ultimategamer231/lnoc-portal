@@ -1,3 +1,4 @@
+const { homepage, footer } = require('./presentation.cjs');
 // Generate the static public website. Run with node site-source/build.cjs.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -57,11 +58,10 @@ function page(route, title, description, content) {
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="utility"><div class="wrap"><span>Liberia National Olympic Committee</span><span>Monrovia, Liberia</span></div></div>
-<header><div class="wrap bar"><a class="brand" href="${url("")}"><img width="72" height="46" src="${base}assets/lnoc-logo.webp" alt="">LNOC</a><button class="menu" hidden aria-controls="menu" aria-expanded="false">Menu</button>
+<header><div class="wrap bar"><a class="brand" href="${url("")}"><img width="72" height="46" src="${base}assets/lnoc-logo.webp" alt=""><span class="mast-name">Liberia National<br>Olympic Committee</span></a><button class="menu" hidden aria-controls="menu" aria-expanded="false">Menu</button>
 <nav class="nav" id="menu" aria-label="Primary">${links}</nav>${link(url("portal"), "Meet portal →", "btn")}</div></header>
-<main id="main" tabindex="-1" class="wrap bodypage ${route ? "inner" : ""}">${body}</main>
-<footer><div class="wrap"><div class="foot"><b>Liberia National Olympic Committee</b><nav aria-label="Footer">${navigation.map(([dest, label]) => link(url(dest), label)).join(" ")} ${link(url("leadership"), "Leadership")} ${link(url("portal"), "Meet portal")}</nav></div>
-<p>Website redesign concept · Developed and Designed by CoreX Digital Solutions</p></div></footer>
+<main id="main" tabindex="-1" class="${route ? "wrap bodypage inner" : "pitch-home"}">${body}</main>
+${footer({url, link, home: !route})}
 </body></html>\n`;
   const folder = path.join(root, route);
   fs.mkdirSync(folder, { recursive: true });
@@ -72,61 +72,14 @@ const band = (base) =>
 const section = (id, label, title, url, action, body) =>
   `<section class="section" id="${id}"><div class="k">${label}</div><div class="head"><h2>${title}</h2>${link(url, action + " →")}</div>${body}</section>`;
 const sportLabel = (s) => s.organization || "Sport discipline";
-const articleMeta = (n) => n.category + " · " + n.date;
-const art = (base, file) =>
-  `<img class="cover" width="520" height="175" loading="lazy" src="${base}assets/${file}.svg" alt="">`;
+const articleMeta = (n) => n.category + " · " + (n.sample ? "Sample feature" : n.date);
+const photo = (base, file, alt="") =>
+  `<img class="cover" width="850" height="510" loading="lazy" src="${base}assets/photos/${escape(file)}.webp" alt="${escape(alt)}">`;
 page(
   "",
   "Home",
   "Explore Liberia’s Olympic movement, sports, events and committee news.",
-  ({ base, url }) => {
-    const lead = news[0];
-    const feature = !lead ? "<p>No stories have been published yet.</p>" : `<div class="grid"><a class="lead" href="${url("news/" + lead.slug)}">${art(base, "court")}<p><small>${articleMeta(lead)}</small></p><h3>${escape(lead.title)}</h3><p>${escape(lead.summary)}</p><u>Read the story →</u></a><div>${news
-      .slice(1, 3)
-      .map((n) => row(url("news/" + n.slug), n.title, articleMeta(n)))
-      .join("")}</div></div>`;
-    return (
-      `<div id="home" class="hero"><div class="heroText"><div class="k">The Olympic movement in Liberia</div><h1>One nation.<br>One Olympic<br><em>dream.</em></h1><p>Celebrating our athletes, developing sport and inspiring the next generation.</p><div class="actions">${link(url("federations"), "Explore our sports →", "btn")}${link(url("about"), "About LNOC", "more")}</div></div><img class="heroArt" width="720" height="540" fetchpriority="high" src="assets/track.svg" alt="Illustration of a red running track curving into the distance"></div>` +
-      section(
-        "news",
-        "Committee dispatches",
-        "From the newsroom",
-        url("news"),
-        "All news",
-        feature,
-      ) +
-      section(
-        "sports",
-        "Directory",
-        "Sport in Liberia",
-        url("federations"),
-        "Browse directory",
-        sports
-          .slice(0, 3)
-          .map((s) => row(url("federations/" + s.slug), s.title, sportLabel(s)))
-          .join(""),
-      ) +
-      section(
-        "events",
-        "Events & activities",
-        "On the calendar",
-        url("events"),
-        "View calendar",
-        events.filter((event) => event.featured)
-          .map((e) => row(url("events/" + e.slug), e.title, e.date))
-          .join(""),
-      ) +
-      band(base) +
-      `<nav class="quicklinks" aria-label="More from LNOC">${[
-        ["about", "About LNOC", "about"],
-        ["leadership", "Leadership", "leadership"],
-        ["gallery", "Media gallery", "media"],
-        ["contact", "Contact", "contact"],
-      ]
-        .map(([id, t, d]) => `<a id="${id}" href="${url(d)}">${t} →</a>`)
-        .join("")}</nav>`
-    );
-  },
+  ({url}) => homepage({url,link,news,sports,events,photo,escape}),
 );
 page(
   "news",
@@ -138,7 +91,7 @@ page(
       "Newsroom",
       "Reporting on coaching, governance and the Olympic movement.",
     ) +
-    toolbar("stories", ["Development", "Governance", "Olympics"]) +
+    toolbar("stories", [...new Set(news.map(n => n.category))]) +
     news
       .map((n) =>
         row(
@@ -158,8 +111,8 @@ for (const n of news)
     n.summary,
     ({ url, base }) =>
       link(url("news"), "← Newsroom", "crumb") +
-      `<article class="story">${heading(n.category, n.title, "Published " + n.date + " · LNOC press release")}${n === news[0] ? art(base, "court") : ""}<p class="intro">${escape(n.summary)}</p><div class="actions">${link(n.source, "Read LNOC’s original report ↗")}<button data-copy hidden>Copy story link</button><output aria-live="polite" data-share-status></output></div><section class="section"><h2>Related reading</h2>${news
-        .filter((i) => i !== n && i.category === n.category)
+      `<article class="story">${heading(n.category, n.title, n.sample ? "Sample editorial feature" : "Published " + n.date + " · LNOC press release")}${n.photo ? photo(base,n.photo) : ""}<p class="intro">${escape(n.summary)}</p>${n.body ? "<p>"+escape(n.body)+"</p>" : ""}<div class="actions">${n.source ? link(n.source, "Read LNOC’s original report ↗") : ""}<button data-copy hidden>Copy story link</button><output aria-live="polite" data-share-status></output></div><section class="section"><h2>Related reading</h2>${news
+        .filter((i) => i !== n && (n.sample ? i.sample : i.category === n.category))
         .slice(0, 2)
         .map((i) => row(url("news/" + i.slug), i.title, articleMeta(i)))
         .join("")}</section></article>`,
@@ -230,10 +183,10 @@ page(
     heading(
       "Media archive",
       "Gallery",
-      "Browse the committee’s collections. Illustrated covers link to LNOC’s photographic archive.",
+      "Explore photographs from Liberia’s Olympic delegations, coaching courses and community events.",
     ) +
     toolbar("collections", ["Olympics", "Community", "Development"]) +
-    `<div class="tileGrid">${gallery.map((g) => `<a href="${archive}" class="album" data-item data-album data-category="${g.category}">${art(base, g.category === "Development" ? "court" : "track")}<span><small>${g.category}</small><strong>${escape(g.title)}</strong></span></a>`).join("")}</div>
+    `<div class="tileGrid">${gallery.map((g) => `<a href="${archive}" class="album" data-item data-album data-category="${g.category}">${photo(base,g.photo)}<span><small>${g.category}</small><strong>${escape(g.title)}</strong></span></a>`).join("")}</div>
 <dialog aria-labelledby="album-title"><button data-close>Close ×</button><div data-art></div><h2 id="album-title"></h2><p data-caption></p>${link(archive, "View the official photo archive ↗")}<div class="actions"><button data-prev>← Previous</button><button data-next>Next →</button></div></dialog>`,
 );
 page(
@@ -254,20 +207,20 @@ page(
   "leadership",
   "Leadership",
   "Committee leadership as listed by LNOC.",
-  ({ url }) =>
+  ({ url, base }) =>
     link(url("about"), "← About LNOC", "crumb") +
     heading(
       "The committee",
       "Leadership",
       "Offices listed by the Liberia National Olympic Committee.",
     ) +
-    leaders
+    '<div class="portraits">' + leaders
       .map(
         (l) =>
-          `<div class="row"><span><small>${escape(l.role)}</small><strong>${escape(l.name)}</strong></span></div>`,
+          `<article>${photo(base,l.photo)}<small>${escape(l.role)}</small><h2>${escape(l.name)}</h2></article>`,
       )
       .join("") +
-    link(official, "LNOC leadership listing ↗"),
+    '</div>' + link(official, "LNOC leadership listing ↗"),
 );
 page(
   "contact",

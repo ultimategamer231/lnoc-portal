@@ -68,7 +68,7 @@ async function run() {
     ])
       assert.equal(await page.locator("#" + id).count(), 1);
     await go("news/");
-    assert.equal(await items.count(), 8);
+    assert.equal(await items.count(), 11);
     await page.selectOption("#filter", "Olympics");
     await page.fill("#query", "Dakar");
     assert.equal(await items.count(), 1);
@@ -129,7 +129,7 @@ async function run() {
     assert.deepEqual(errors, []);
     const offline = await browser.newPage({ javaScriptEnabled: false });
     await offline.goto(new URL("news/", site).href);
-    assert.equal(await offline.locator("[data-item]").count(), 8);
+    assert.equal(await offline.locator("[data-item]").count(), 11);
     console.log(
       "Public site checks passed at seven widths, including filters, hashes, email draft, keyboard interactions, portal handoff and static news.",
     );

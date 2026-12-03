@@ -562,3 +562,63 @@ main > a:not(.row) {
   min-inline-size: 9ch;
   min-block-size: 1.55em;
 }
+.heroArt { object-position: 50% 40%; }
+.lead .cover, .story .cover { height: auto; max-height: 420px; aspect-ratio: 16/10; object-fit: cover; }
+.portraits { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); gap: 24px; margin: 32px 0; }
+.portraits img { width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:center 20%; margin-bottom:14px; }
+.portraits h2 { font-size:clamp(24px,2vw,32px); }
+dialog img.cover { height:auto; max-height:52vh; object-fit:contain; }
+
+/* LNOC presentation masthead and Olympic editorial layout */
+:root { --olympic-navy:#081d41; --olympic-red:#c62642; --paper:#fff; }
+body { background:var(--paper); color:var(--olympic-navy); }
+.utility { background:#091c39; }
+.brand .mast-name { font:750 17px/1.12 "Segoe UI",sans-serif; letter-spacing:-.45px; }
+header { background:white; }
+.bar>.btn { background:#0b315d; border-radius:6px; }
+.pitch-home { width:100%; }
+.opening { position:relative; isolation:isolate; background:#06162e; color:white; overflow:hidden; }
+.opening picture { position:absolute; inset:0 0 0 22%; z-index:-2; }
+.opening picture img { width:100%; height:100%; object-fit:cover; object-position:50% 48%; }
+.opening-shade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#06162e 10%,rgba(6,22,46,.96) 26%,rgba(6,22,46,.73) 43%,rgba(6,22,46,.08) 71%),linear-gradient(0deg,#05142973,transparent 30%); }
+.opening-copy { padding-block:clamp(76px,7vw,115px) clamp(90px,8vw,125px); }
+.flag-rule { display:block; width:45px; height:4px; background:#ed445a; margin-bottom:19px; }
+.overline { font:700 12px/1.5 "Segoe UI",sans-serif; letter-spacing:1.7px; text-transform:uppercase; }
+.pitch-home h1,.pitch-home h2,.pitch-home h3,.national-footer h2 { font-family:"Segoe UI",Arial,sans-serif; }
+.opening h1 { font-size:clamp(48px,5.3vw,86px); line-height:1.01; letter-spacing:-.055em; font-weight:750; max-width:12ch; margin:.24em 0; }
+.opening-intro { max-width:38ch; font-size:clamp(17px,1.5vw,21px); line-height:1.5; color:#f0f3f8; }
+.opening .actions { gap:12px; }.primary-action,.outline-action { border-radius:6px; }
+.primary-action { background:var(--olympic-red); }.primary-action:hover {background:#ae1836}
+.outline-action { border:1px solid #b8c5d9; background:#0a1d3cbb; }
+.photo-credit { position:absolute; right:4vw; bottom:60px; background:#071a36cc; color:white; padding:4px 9px; font-size:12px; }
+.shortcut-bar { position:relative; display:grid; grid-template-columns:repeat(4,1fr); margin:-33px auto 0; border:1px solid #d9e0ea; border-radius:9px; background:white; box-shadow:0 8px 24px #11294412; overflow:hidden; }
+.shortcut-bar a { display:flex; align-items:center; gap:14px; padding:24px clamp(12px,2vw,32px); font-weight:700; text-decoration:none; }
+.shortcut-bar a+a {border-left:1px solid #dce2ea}.shortcut-bar svg {color:#b8223a; flex-shrink:0}.shortcut-bar i{margin-left:auto;font-style:normal;color:#617389}.shortcut-bar a:hover{background:#f3f6fa}
+.pitch-section { padding:clamp(40px,4.5vw,70px) 0; }
+.pitch-heading {display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;}
+.pitch-home h2 {font-weight:740;letter-spacing:-.045em;font-size:clamp(31px,3vw,47px);margin:0}
+.pitch-heading a,.directory-link {font-weight:650;text-underline-offset:5px}
+.story-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.pitch-story {display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid #d8e0e9;border-radius:9px;overflow:hidden;background:white}
+.pitch-story .cover {width:100%;height:auto;aspect-ratio:1.85;object-fit:cover}.pitch-story:nth-child(2) .cover {object-position:center 35%}
+.pitch-story>div {display:flex;flex:1;flex-direction:column;padding:20px 22px}.pitch-story h3 {font-size:clamp(23px,2vw,31px);line-height:1.13;font-weight:700;letter-spacing:-.04em;margin:8px 0}
+.pitch-story p {margin:0 0 17px;color:#475970}.pitch-story span {margin-top:auto;font-size:14px;font-weight:700;color:#19375c}
+.sport-split,.committee-band {display:grid;grid-template-columns:1.1fr 1fr;background:#0c274a;color:white;border-radius:10px;overflow:hidden}
+.sport-photo,.archive-photo {position:relative;min-height:280px}
+.sport-photo img,.archive-photo img {width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.sport-photo span,.archive-photo span {position:absolute;bottom:16px;left:16px;background:#081d41e6;color:white;padding:5px 12px;border-radius:3px;font-size:14px}
+.sport-copy,.committee-band>div {padding:clamp(26px,4vw,52px)}
+.sport-copy small,.committee-band small {color:#f5b7bb}.sport-copy h2,.committee-band h2 {margin:10px 0}
+.sport-copy a {display:block;padding:9px 0;border-top:1px solid #48607d;color:white;text-decoration:none;font-weight:650}.sport-copy a:hover,.committee-band a:hover{text-decoration:underline;color:white}
+.pitch-event {display:grid;grid-template-columns:minmax(140px,1fr) 2fr 1fr auto;gap:18px;align-items:center;padding:22px 0;border-top:1px solid #d1dae5;text-decoration:none}.pitch-event strong{font-size:20px}
+.committee-band {grid-template-columns:1fr 1fr;background:#eef2f7;color:#091d40}.committee-band small {color:#9f213a}.committee-band p{max-width:45ch}.committee-band a{font-weight:650;margin-inline-end:16px}.committee-band a:hover{color:#93283c}.committee-band .archive-photo{margin:0}
+.national-footer {background:#101d38;color:white;padding:clamp(32px,4vw,56px) 0 25px;margin-top:60px}
+.footer-identity {display:flex;align-items:center;gap:24px;padding-bottom:27px}.footer-identity>b{font:bold 48px/1 "Segoe UI",sans-serif;letter-spacing:-3px}.footer-identity>div{border-left:1px solid #63718a;padding-left:24px;font-weight:600}.footer-identity span{display:block;color:#b6c3d6;font-weight:400}
+.footer-columns {display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-block:1px solid #43506a;padding:28px 0}
+.footer-columns h2{font-size:18px;letter-spacing:0;font-weight:700;margin:0 0 12px}
+.footer-columns a,.footer-columns p{display:block;font-size:15px;color:#c8d3e3;text-decoration:none;margin:0;padding:5px 0}.footer-columns a:hover{color:#fff;text-decoration:underline}
+.footer-credit {display:flex;justify-content:space-between;gap:16px;padding-top:20px;font-size:13px;color:#bdc9dc}
+@media(max-width:850px){.shortcut-bar a{gap:8px}.shortcut-bar i{display:none}.story-grid{gap:12px}.pitch-story>div{padding:16px}.footer-columns{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.brand .mast-name{font-size:13px}.opening picture {inset:0 0 auto;height:250px}.opening picture img{object-position:50% 40%}.opening-shade{background:linear-gradient(0deg,#06162e 0%,#06162e calc(100% - 250px),transparent calc(100% - 140px))}.opening-copy{padding-top:221px;padding-bottom:58px}.opening h1{font-size:clamp(42px,10vw,56px);max-width:100%}.opening .overline{font-size:10px}.opening .flag-rule{margin-bottom:9px}.opening-intro{font-size:16px}.opening .actions{margin-top:18px}.photo-credit{top:14px;bottom:auto;font-size:10px}.shortcut-bar{grid-template-columns:repeat(2,1fr);margin-top:-22px}.shortcut-bar a{padding:15px 11px;font-size:13px}.shortcut-bar svg{width:21px;height:21px}.shortcut-bar a:nth-child(3){border-left:0}.shortcut-bar a:nth-child(n+3){border-top:1px solid #dce2ea}.story-grid,.sport-split,.committee-band{grid-template-columns:1fr}.story-grid{gap:18px}.pitch-event{grid-template-columns:1fr auto;gap:4px}.pitch-event small,.pitch-event strong{grid-column:1}.pitch-event span{grid-column:1;font-size:14px}.pitch-event b{grid-column:2;grid-row:2}.pitch-heading a{font-size:14px}.footer-credit{flex-direction:column}.footer-columns{gap:22px 16px}.footer-identity{gap:12px}.footer-identity>div{padding-left:12px;font-size:14px}.footer-columns a{overflow-wrap:anywhere}.footer-identity>b{font-size:38px}}
+@media(min-width:1050px){.opening h1{max-width:15ch}.opening-copy{padding-block:clamp(74px,6vw,104px) clamp(96px,8vw,128px)}}
+@media(max-width:650px){.bar>.btn{white-space:nowrap;font-size:14px;padding-inline:10px}.bar{gap:8px}.brand{min-width:0}.brand img{flex-shrink:0}.brand .mast-name{font-size:12px}}
