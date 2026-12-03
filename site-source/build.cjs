@@ -1,3 +1,5 @@
+const {mediaPage} = require("./media.cjs");
+const {email,phone,sportDirectory,eventsDirectory,contactPage}=require("./directories.cjs");
 const {aboutPage}=require('./about.cjs');
 const {samples,calendarFile}=require('./meets.cjs');
 const { homepage, footer } = require('./presentation.cjs');
@@ -10,6 +12,7 @@ const official = "https://www.liberianoc.org/";
 const archive = official + "media-gallery/";
 const calendar = official + "lnoc-events/";
 const navigation = [
+  ["", "Home"],
   ["about", "About"],
   ["federations", "Sports"],
   ["news", "Newsroom"],
@@ -61,8 +64,9 @@ function page(route, title, description, content) {
 <script defer src="${base}script.js"></script>
 </head>
 <body class="area-${section} ${routeClass}">
+<div class="page-progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
-<div class="utility"><div class="wrap"><span>Liberia National Olympic Committee</span><span>Monrovia, Liberia</span></div></div>
+<div class="utility"><div class="wrap"><span>Liberia National Olympic Committee</span><div class="utility-contact">${link("tel:+231886606320",phone)}${link("mailto:"+email,email)}</div></div></div>
 <header><div class="wrap bar"><a class="brand" href="${url("")}"><img width="72" height="46" src="${base}assets/lnoc-logo.webp" alt=""><span class="mast-name">Liberia National<br>Olympic Committee</span></a><button class="menu" hidden aria-controls="menu" aria-expanded="false">Menu</button>
 <nav class="nav" id="menu" aria-label="Primary">${links}</nav>${link(url("portal"), "Meet portal →", "btn")}</div></header>
 <main id="main" tabindex="-1" class="${route ? "wrap bodypage inner" : "pitch-home"}">${body}</main>
@@ -117,18 +121,7 @@ page(
   "federations",
   "Sports directory",
   "Browse sport disciplines and federation information in Liberia.",
-  ({ url }) =>
-    heading(
-      "Federations & disciplines",
-      "Sports directory",
-      "Explore sports featured by LNOC and find federation information.",
-    ) +
-    toolbar("sports") +
-    '<div class="sport-index">' + sports
-      .map((s) =>
-        row(url("federations/" + s.slug), s.title, sportLabel(s), "data-item"),
-      )
-      .join("") + '</div>',
+  ({url,base}) => sportDirectory({base,url,link,escape,sports}),
 );
 for (const s of sports)
   page(
@@ -148,20 +141,7 @@ page(
   "events",
   "Events & activities",
   "Dates and programme windows from the LNOC calendar.",
-  ({ url }) =>
-    heading(
-      "Sporting calendar",
-      "Events & activities",
-      "Dates from the LNOC calendar. Programme windows may span several months.",
-    ) +
-    toolbar("events", ["Current / scheduled", "Past date"]) +
-    [...samples,...events]
-      .map(
-        (e) =>
-          `<a class="row" data-item ${dateAttrs(e)} href="${url("events/" + e.slug)}"><span><small>${e.sample?"Sample programme · ":""}${escape(e.date)} · <span data-status>${e.sample ? "Illustrative event for this presentation." : e.precision === "window" ? "Programme window" : "Listed date"}</span></small><strong>${escape(e.title)}</strong>${escape(e.venue)}</span><span class="arrow" aria-hidden="true">→</span></a>`,
-      )
-      .join("") +
-    link(calendar, "Official calendar ↗"),
+  ({url,base}) => eventsDirectory({base,url,link,escape,events,samples,dateAttrs}) + link(calendar,"Official LNOC calendar ↗","archive-link"),
 );
 for (const e of [...samples,...events]) {
   page(
@@ -176,17 +156,9 @@ for (const e of [...samples,...events]) {
 }
 page(
   "media",
-  "Media gallery",
-  "Explore eight collections from the LNOC media archive.",
-  ({ base }) =>
-    heading(
-      "Media archive",
-      "Gallery",
-      "Explore photographs from Liberia’s Olympic delegations, coaching courses and community events.",
-    ) +
-    toolbar("collections", ["Olympics", "Community", "Development"]) +
-    `<div class="tileGrid">${gallery.map((g) => `<a href="${archive}" class="album" data-item data-album data-category="${g.category}">${photo(base,g.photo)}<span><small>${g.category}</small><strong>${escape(g.title)}</strong></span></a>`).join("")}</div>
-<dialog aria-labelledby="album-title"><button data-close>Close ×</button><div data-art></div><h2 id="album-title"></h2><p data-caption></p>${link(archive, "View the official photo archive ↗")}<div class="actions"><button data-prev>← Previous</button><button data-next>Next →</button></div></dialog>`,
+  "Media & Gallery",
+  "Browse Team Liberia photos, video highlights and the LNOC archive.",
+  ({base}) => mediaPage({base,gallery,toolbar,archive,escape,photo}),
 );
 page(
   "about",
@@ -217,13 +189,7 @@ page(
   "contact",
   "Contact",
   "Prepare an email enquiry to the committee.",
-  () =>
-    heading(
-      "Get in touch",
-      "Contact the committee",
-      "Prepare an enquiry in your email application. You can review and send it there.",
-    ) +
-    `<div class="contact-layout"><aside><small>Committee office</small><h2>Monrovia, Liberia</h2><p>For committee, media and sports enquiries.</p>${link("mailto:asg.lnoc@gmail.com", "asg.lnoc@gmail.com")} ${link("tel:+231886606320", "+231 886 606 320")}</aside><form data-enquiry hidden><label>Your name<input required name="name" autocomplete="name"></label><label>Email address<input required name="email" type="email" autocomplete="email"></label><label>Message<textarea required name="message" rows="4"></textarea></label><button class="btn">Open email draft →</button></form></div>`,
+  ({url,base}) => contactPage({base,link}),
 );
 page(
   "portal",

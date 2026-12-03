@@ -51,15 +51,23 @@ if (tools) {
   if (filter && [...filter.options].some((option) => option.value === category))
     filter.value = category;
 
+  const chips = [...tools.querySelectorAll("[data-chip]")];
+  let group = chips.some(chip => chip.dataset.chip === category) ? category : "All";
+  for (const chip of chips) chip.addEventListener("click", () => {
+    group = chip.dataset.chip;
+    filterList();
+  });
+
   function filterList() {
+    const selected = filter?.value || group;
+    for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.chip === selected));
     const term = query.value.trim().toLowerCase();
     let visible = 0;
     for (const item of items) {
       const text = item.textContent + " " + (item.dataset.search || "");
       const matchesGroup =
-        !filter ||
-        filter.value === "All" ||
-        filter.value === item.dataset.category;
+        selected === "All" || selected === item.dataset.category ||
+        (item.dataset.tags || "").split("|").includes(selected);
       item.hidden = !(matchesGroup && text.toLowerCase().includes(term));
       if (!item.hidden) visible++;
     }
@@ -67,10 +75,11 @@ if (tools) {
       ? visible + (visible === 1 ? " result" : " results")
       : "No matches. Try a different search or filter.";
     if (location.protocol === "file:") return;
+    const url = new URL(location.href);
     if (query.value) url.searchParams.set("q", query.value);
     else url.searchParams.delete("q");
-    if (filter && filter.value !== "All")
-      url.searchParams.set("category", filter.value);
+    if (selected !== "All")
+      url.searchParams.set("category", selected);
     else url.searchParams.delete("category");
     if (location.href !== url.href) history.replaceState(null, "", url);
   }
@@ -79,40 +88,89 @@ if (tools) {
   filterList();
 }
 
-const dialog = document.querySelector("dialog");
-if (dialog) {
-  const albums = [...document.querySelectorAll("[data-album]")];
-  let collection = [];
-  let index = 0;
-  function show(position) {
-    index = (position + collection.length) % collection.length;
-    const album = collection[index];
-    document.querySelector("#album-title").textContent =
-      album.querySelector("strong").textContent;
-    dialog
-      .querySelector("[data-art]")
-      .replaceChildren(album.querySelector("img").cloneNode());
-    dialog.querySelector("[data-caption]").textContent =
-      "LNOC archive · " + (index + 1) + " of " + collection.length;
+const viewer = document.querySelector(".press-viewer");
+if (viewer) {
+  const archiveLinks = [...document.querySelectorAll("[data-album]")];
+  const pictures = [...document.querySelectorAll("[data-picture]")];
+  const mosaic = pictures.filter(link => !link.dataset.members);
+  const byId = new Map(pictures.map(link => [link.dataset.picture, link]));
+  let slides = [];
+  let position = 0;
+  let collectionTitle = "";
+
+  function showSlide(index) {
+    position = (index + slides.length) % slides.length;
+    const link = slides[position];
+    const image = link.querySelector("img").cloneNode();
+    image.loading = "eager";
+    viewer.querySelector("[data-art]").replaceChildren(image);
+    viewer.querySelector("#album-title").textContent = link.dataset.title || link.querySelector("strong").textContent;
+    viewer.querySelector("[data-caption]").textContent = collectionTitle + " · " + (position + 1) + " of " + slides.length;
   }
-  for (const album of albums) {
-    album.setAttribute("aria-haspopup", "dialog");
-    album.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-        return;
+  for (const link of [...archiveLinks, ...pictures]) {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      collection = albums.filter((item) => !item.hidden);
-      show(collection.indexOf(album));
-      dialog.showModal();
+      if (link.hasAttribute("data-album")) {
+        slides = archiveLinks.filter(item => !item.hidden);
+        collectionTitle = "LNOC archive";
+      } else if (link.dataset.members) {
+        slides = link.dataset.members.split(" ").map(id => byId.get(id));
+        collectionTitle = link.dataset.title;
+      } else {
+        slides = mosaic;
+        collectionTitle = "Latest photos";
+      }
+      showSlide(slides.indexOf(link));
+      viewer.showModal();
     });
   }
-  dialog.querySelector("[data-close]").onclick = () => dialog.close();
-  dialog.querySelector("[data-prev]").onclick = () => show(index - 1);
-  dialog.querySelector("[data-next]").onclick = () => show(index + 1);
-  dialog.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight") show(index + 1);
-    if (event.key === "ArrowLeft") show(index - 1);
+  viewer.querySelector("[data-close]").onclick = () => viewer.close();
+  viewer.querySelector("[data-prev]").onclick = () => showSlide(position - 1);
+  viewer.querySelector("[data-next]").onclick = () => showSlide(position + 1);
+  viewer.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight") showSlide(position + 1);
+    if (event.key === "ArrowLeft") showSlide(position - 1);
   });
+
+  const filters = document.querySelector(".press-filters");
+  const buttons = [...filters.querySelectorAll("[data-view]")];
+  const sections = document.querySelectorAll("[data-media-section]");
+  const video = document.querySelector(".press-film video");
+  const mediaURL = new URL(location.href);
+  function setView(view) {
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    for (const section of sections) section.hidden = view !== "all" && section.dataset.mediaSection !== view;
+    if (video.closest("section").hidden) video.pause();
+  }
+  const initialView = mediaURL.searchParams.get("view");
+  setView(buttons.some(button => button.dataset.view === initialView) ? initialView : "all");
+  filters.hidden = false;
+  for (const button of buttons) button.addEventListener("click", () => {
+    const view = button.dataset.view;
+    setView(view);
+    if (location.protocol === "file:") return;
+    const url = new URL(location.href);
+    if (view === "all") url.searchParams.delete("view");
+    else url.searchParams.set("view", view);
+    history.replaceState(null, "", url);
+  });
+}
+
+
+const mapToggle = document.querySelector("[data-map-src]");
+if (mapToggle) {
+  mapToggle.hidden = false;
+  mapToggle.addEventListener("click", () => {
+    const frame = document.createElement("iframe");
+    frame.title = "Google Maps street map of Randall Street, Monrovia";
+    frame.referrerPolicy = "no-referrer-when-downgrade";
+    frame.allowFullscreen = true;
+    frame.src = mapToggle.dataset.mapSrc;
+    mapToggle.parentElement.replaceChildren(frame);
+    frame.focus();
+  }, {once:true});
 }
 
 const form = document.querySelector("[data-enquiry]");
@@ -123,11 +181,12 @@ if (form) {
     const data = new FormData(form);
     const recipient = document.querySelector('a[href^="mailto:"]').href;
     const subject = encodeURIComponent(
-      "Website enquiry from " + data.get("name"),
+      data.get("subject") + " enquiry from " + data.get("name"),
     );
     const body = encodeURIComponent(
       data.get("message") + "\n\nReply to: " + data.get("email"),
     );
+    form.querySelector("[data-draft-status]").textContent = "Continue in your email app to send. You can also email " + recipient.slice(7) + " directly.";
     location.href = recipient + "?subject=" + subject + "&body=" + body;
   });
 }
@@ -173,3 +232,17 @@ if (meetFilters) {
       : "August 2027 · Sample programme";
   });
 }
+
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("reveal-enter");
+      observer.unobserve(entry.target);
+    }
+  });
+  for (const block of document.querySelectorAll("main > section, .sport-file, .event-file, .office-map, .pathway-links, .message-panel, .office-panel")) {
+    if (block.getBoundingClientRect().top >= innerHeight) observer.observe(block);
+  }
+}
+window.addEventListener("load", () => document.querySelector(".page-progress")?.remove(), { once: true });
