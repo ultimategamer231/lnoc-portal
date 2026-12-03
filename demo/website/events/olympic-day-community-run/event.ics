@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Corex//LNOC showcase//EN
+BEGIN:VEVENT
+UID:olympic-day-community-run-20270823@lnoc.example
+DTSTAMP:20261203T000000Z
+DTSTART:20270823T070000Z
+DTEND:20270823T100000Z
+SUMMARY:Sample event — Olympic Day Community Run
+LOCATION:United Nations Drive\, Monrovia
+DESCRIPTION:Illustrative programme. A community run celebrating fitness\, friendship and Olympic values.
+STATUS:TENTATIVE
+END:VEVENT
+END:VCALENDAR

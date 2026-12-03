@@ -145,3 +145,31 @@ if (share && navigator.clipboard) {
     }
   };
 }
+
+const meetFilters = document.querySelector("[data-meet-filters]");
+if (meetFilters) {
+  meetFilters.hidden = false;
+  const cards = [...document.querySelectorAll("[data-meet-end]")];
+  meetFilters.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const filter = button.textContent;
+    for (const option of meetFilters.querySelectorAll("button")) {
+      option.setAttribute("aria-pressed", String(option === button));
+    }
+    let count = 0;
+    for (const card of cards) {
+      const past = card.dataset.meetEnd < today;
+      const show = filter === "All" ? card.dataset.archive === "false"
+        : filter === "Upcoming" ? !past
+        : filter === "Past" ? past
+        : card.dataset.federation === "true";
+      card.hidden = !show;
+      if (show) count++;
+    }
+    const note = document.querySelector("[data-meet-note]");
+    note.textContent = count === 0 ? "No featured meets in this period."
+      : filter === "Past" ? "Past dates · Event archive"
+      : "August 2027 · Sample programme";
+  });
+}

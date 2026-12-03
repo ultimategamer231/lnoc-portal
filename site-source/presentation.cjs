@@ -1,3 +1,4 @@
+const {eventShowcase}=require('./meets.cjs');
 // Shared presentation components for the public site.
 const paths = {
   flag: '<path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
@@ -24,7 +25,7 @@ function homepage({url,link,news,sports,events,photo,escape}) {
 <div class="wrap pitch-body"><nav class="shortcut-bar" aria-label="Explore LNOC">${shortcuts.map(([key,route,name])=>`<a href="${url(route)}">${icon(key)}<span>${name}</span><i aria-hidden="true">↗</i></a>`).join('')}</nav>
 <section id="news" class="pitch-section">${title('Latest news','news','All news')}<div class="story-grid">${news.filter(n=>n.sample).map(story).join('')}</div></section>
 <section id="sports" class="sport-split"><div class="sport-photo">${photo('','track-paris','Joseph Fahnbulleh on the track at Paris 2024')}<span>Paris 2024 · Athletics</span></div><div class="sport-copy"><small>Sport in Liberia</small><h2>Find your sport.</h2><p>Explore Liberia’s disciplines and the federations behind them.</p>${sports.slice(0,3).map(s=>link(url('federations/'+s.slug),s.title+' →')).join('')}${link(url('federations'),'Full sports directory →','directory-link')}</div></section>
-<section id="events" class="pitch-section">${title('Events & meets','events','Full calendar')}${events.filter(e=>e.featured).map(e=>`<a class="pitch-event" href="${url('events/'+e.slug)}"><small>${escape(e.date)}</small><strong>${escape(e.title)}</strong><span>${escape(e.venue)}</span><b aria-hidden="true">→</b></a>`).join('')}</section>
+${eventShowcase({url,events,escape})}
 <section id="about" class="committee-band"><div><small>Our committee</small><h2>Liberia and the Games</h2><p>Liberia made its Olympic debut in 1956. Discover the committee and the people representing the Olympic movement today.</p>${link(url('about'),'Our history →')} <a id="leadership" href="${url('leadership')}">Leadership →</a></div><a id="gallery" class="archive-photo" href="${url('media')}">${photo('','rio-parade','Team Liberia at the Rio opening ceremony')}<span>Explore the archive →</span></a></section></div>`;
 }
 module.exports={footer,homepage};

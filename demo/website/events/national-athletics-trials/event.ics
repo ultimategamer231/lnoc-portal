@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Corex//LNOC showcase//EN
+BEGIN:VEVENT
+UID:national-athletics-trials-20270812@lnoc.example
+DTSTAMP:20261203T000000Z
+DTSTART:20270812T080000Z
+DTEND:20270812T170000Z
+SUMMARY:Sample event — National Athletics Trials
+LOCATION:Samuel Kanyon Doe Sports Complex\, Monrovia
+DESCRIPTION:Illustrative programme. Selection meet for upcoming regional competitions.
+STATUS:TENTATIVE
+END:VEVENT
+END:VCALENDAR
