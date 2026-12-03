@@ -1,0 +1,54 @@
+{
+  "homepage": [
+    {
+      "performance": 91,
+      "accessibility": 100,
+      "seo": 63,
+      "lcpMs": 1098,
+      "cls": 0,
+      "bytes": 28713
+    },
+    {
+      "performance": 100,
+      "accessibility": 100,
+      "seo": 63,
+      "lcpMs": 905,
+      "cls": 0,
+      "bytes": 28713
+    },
+    {
+      "performance": 100,
+      "accessibility": 100,
+      "seo": 63,
+      "lcpMs": 903,
+      "cls": 0,
+      "bytes": 28713
+    }
+  ],
+  "newsroom": [
+    {
+      "performance": 97,
+      "accessibility": 100,
+      "seo": 63,
+      "lcpMs": 952,
+      "cls": 0,
+      "bytes": 27474
+    },
+    {
+      "performance": 97,
+      "accessibility": 100,
+      "seo": 63,
+      "lcpMs": 1115,
+      "cls": 0,
+      "bytes": 27474
+    },
+    {
+      "performance": 100,
+      "accessibility": 100,
+      "seo": 63,
+      "lcpMs": 772,
+      "cls": 0,
+      "bytes": 27474
+    }
+  ]
+}

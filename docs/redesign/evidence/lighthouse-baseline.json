@@ -1,0 +1,32 @@
+[
+  {
+    "version": "13.7.0",
+    "mode": "simulate",
+    "performance": 0.57,
+    "accessibility": 1,
+    "seo": 0.63,
+    "lcp": 6896.27815,
+    "cls": 0,
+    "bytes": 1906693
+  },
+  {
+    "version": "13.7.0",
+    "mode": "simulate",
+    "performance": 0.56,
+    "accessibility": 1,
+    "seo": 0.63,
+    "lcp": 7783.00995,
+    "cls": 0,
+    "bytes": 1906950
+  },
+  {
+    "version": "13.7.0",
+    "mode": "simulate",
+    "performance": 0.99,
+    "accessibility": 1,
+    "seo": 0.63,
+    "lcp": 1744.154,
+    "cls": 0,
+    "bytes": 1360591
+  }
+]

@@ -21,6 +21,8 @@ The 100 fictional athletes represent eight clubs in eight counties and eight tra
 
 ## Public website preview
 
-With demo/ served as the web root, open /website/ for the public website. Its Meet portal links open the existing role picker. The role picker and workspace sidebar include a return link. Existing portal bookmarks continue to work at the root.
+Run `node docs/redesign/preview-server.cjs` and open http://127.0.0.1:4179/website/. The public site uses static HTML and local illustrations. Follow Meet portal to enter the existing demo. The enquiry form opens a draft in your mail application.
 
-The public page uses the supplied website content and remote image references. Sports and news filters work locally. The enquiry form opens an email draft in the visitor's mail app. Review image permissions, public leadership details and contact information before publication.
+Edit editorial records in `site-source/content.json` and shared templates in `site-source/build.cjs`. Run `node site-source/build.cjs` to regenerate the published HTML under `demo/website/`. The public site requires no package installation or server-side rendering.
+
+[Local QA report](docs/redesign/07-qa-report.md) · [Release and rollback](docs/redesign/08-release-and-rollback.md) · [Content maintenance](docs/redesign/09-content-maintenance.md)
