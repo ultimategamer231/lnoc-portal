@@ -1,12 +1,9 @@
 {
   "outputDirectory": "demo",
-  "redirects": [
-    { "source": "/website", "destination": "/", "permanent": false },
-    { "source": "/website/index.html", "destination": "/", "permanent": false },
-    { "source": "/demo", "destination": "/index.html", "permanent": false },
-    { "source": "/demo/index.html", "destination": "/index.html", "permanent": false }
-  ],
-  "rewrites": [
-    { "source": "/", "destination": "/website/index.html" }
+  "routes": [
+    { "src": "^/$", "dest": "/website/index.html" },
+    { "src": "^/website(?:/index\\.html|/)?$", "status": 307, "headers": { "Location": "/" } },
+    { "src": "^/demo(?:/index\\.html|/)?$", "status": 307, "headers": { "Location": "/index.html" } },
+    { "handle": "filesystem" }
   ]
 }
