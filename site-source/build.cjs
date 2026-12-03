@@ -1,3 +1,4 @@
+const {aboutPage}=require('./about.cjs');
 const {samples,calendarFile}=require('./meets.cjs');
 const { homepage, footer } = require('./presentation.cjs');
 // Generate the static public website. Run with node site-source/build.cjs.
@@ -191,15 +192,7 @@ page(
   "about",
   "About LNOC",
   "Liberia’s Olympic history and the work of its national committee.",
-  ({ url }) =>
-    heading(
-      "The committee",
-      "Liberia and the Games",
-      "LNOC represents Liberia in the Olympic movement and supports the development of sport across the country.",
-    ) +
-    '<div class="section grid"><div><div class="stat">1955</div>IOC recognition</div><div><div class="stat">1956</div>Liberia’s Olympic debut</div></div>' +
-    row(url("leadership"), "Leadership", "The committee") +
-    link(official + "about-us/", "About the committee at liberianoc.org ↗"),
+  ({url,base}) => aboutPage({url,base,link,photo,escape,leaders,official}),
 );
 page(
   "leadership",
