@@ -620,7 +620,15 @@ header { background:white; }
 .footer-credit {display:flex;justify-content:space-between;gap:16px;padding-top:20px;font-size:13px;color:#bdc9dc}
 @media(max-width:850px){.shortcut-bar a{gap:8px}.shortcut-bar i{display:none}.story-grid{gap:12px}.pitch-story>div{padding:16px}.footer-columns{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.brand .mast-name{font-size:13px}.opening picture {inset:0 0 auto;height:250px}.opening picture img{object-position:50% 40%}.opening-shade{background:linear-gradient(0deg,#06162e 0%,#06162e calc(100% - 250px),transparent calc(100% - 140px))}.opening-copy{padding-top:221px;padding-bottom:58px}.opening h1{font-size:clamp(42px,10vw,56px);max-width:100%}.opening .overline{font-size:10px}.opening .flag-rule{margin-bottom:9px}.opening-intro{font-size:16px}.opening .actions{margin-top:18px}.photo-credit{top:14px;bottom:auto;font-size:10px}.shortcut-bar{grid-template-columns:repeat(2,1fr);margin-top:-22px}.shortcut-bar a{padding:15px 11px;font-size:13px}.shortcut-bar svg{width:21px;height:21px}.shortcut-bar a:nth-child(3){border-left:0}.shortcut-bar a:nth-child(n+3){border-top:1px solid #dce2ea}.story-grid,.sport-split,.committee-band{grid-template-columns:1fr}.story-grid{gap:18px}.pitch-event{grid-template-columns:1fr auto;gap:4px}.pitch-event small,.pitch-event strong{grid-column:1}.pitch-event span{grid-column:1;font-size:14px}.pitch-event b{grid-column:2;grid-row:2}.pitch-heading a{font-size:14px}.footer-credit{flex-direction:column}.footer-columns{gap:22px 16px}.footer-identity{gap:12px}.footer-identity>div{padding-left:12px;font-size:14px}.footer-columns a{overflow-wrap:anywhere}.footer-identity>b{font-size:38px}}
-@media(min-width:1050px){.opening h1{max-width:15ch}.opening-copy{padding-block:clamp(74px,6vw,104px) clamp(96px,8vw,128px)}}
+@media (min-width:651px) {
+  .opening h1 {
+    max-width:17ch;
+    font-size:clamp(44px,min(5.3vw,9svh),86px);
+  }
+  .opening-copy {
+    padding-block:clamp(16px,calc(24svh - 116px),104px) clamp(48px,calc(24svh - 88px),128px);
+  }
+}
 @media(max-width:650px){.bar>.btn{white-space:nowrap;font-size:14px;padding-inline:10px}.bar{gap:8px}.brand{min-width:0}.brand img{flex-shrink:0}.brand .mast-name{font-size:12px}}
 
 /* Featured meets and public section pages */

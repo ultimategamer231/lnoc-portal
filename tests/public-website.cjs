@@ -47,6 +47,11 @@ async function run() {
       await go("");
       if ([390, 1440].includes(width)) await screenshot(width + "-full", true);
     }
+    for (const [width, height] of [[1366, 620], [1920, 720]]) {
+      await page.setViewportSize({ width, height });
+      const shortcuts = await page.locator(".shortcut-bar").boundingBox();
+      assert(shortcuts.y + shortcuts.height <= height, `Hero shortcuts below fold at ${width}×${height}`);
+    }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.click(".menu");
     assert(await page.locator("#menu").isVisible());
