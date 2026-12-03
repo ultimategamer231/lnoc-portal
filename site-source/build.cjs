@@ -51,7 +51,7 @@ function page(route, title, description, content) {
   const html = `<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8">${route ? "" : '\n<base href="../website/">'}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>${escape(title)} · Liberia National Olympic Committee</title>

@@ -1,6 +1,14 @@
 const menu = document.querySelector(".menu");
 const navigation = document.querySelector("#menu");
 
+if (location.pathname === "/") {
+  document.querySelector(".skip").href = location.pathname + location.search + "#main";
+  // Older meet desk bookmarks used the domain root with a workspace fragment.
+  if (["#home", "#overview", "#athlete", "#federation", "#review", "#selection"].includes(location.hash)) {
+    location.replace("/index.html" + location.search + location.hash);
+  }
+}
+
 menu.hidden = false;
 
 function setMenu(open) {
